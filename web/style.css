@@ -69,3 +69,5 @@ dialog{border:0;border-radius:26px;padding:24px;width:min(460px,calc(100vw - 32p
 #msg{position:fixed;left:50%;bottom:96px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:16px;z-index:12;width:max-content;max-width:92vw;display:flex;gap:12px;align-items:center}#msg button{min-height:36px;padding:2px 12px}
 @media(max-width:760px){.cols{grid-template-columns:minmax(0,1fr)}.road li{grid-template-columns:minmax(0,1fr);gap:4px}.days{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.bars div.r{grid-template-columns:86px minmax(0,1fr) auto}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#snow{display:none}}
+.b.trip .meter i{background:currentColor}#whL li{align-items:center}#whL .c{border:1.5px solid var(--line);font-size:20px}
+.board>.row>div{flex:1}

@@ -1,5 +1,5 @@
 // Тексты, темы и чек-листы. id не менять: по ним хранятся отметки.
-const STEPS=[["read","Прочитать текст","10 минут","#read"],["words","Повторить слова","5 минут","#words"],["speak","Говорить вслух","5–10 минут","#speak"],["step","Шаг к поступлению","10 минут","#portfolio"],["note","Одна строка о дне","1 минута","#today"]];
+const STEPS=[["eng","Английский","15 минут: текст, слова или речь","#read"],["move","Движение","Зал, прогулка или зарядка",""],["book","Книга","10 страниц",""],["step","Шаг к цели","10 минут","#grow"],["note","Строка о дне","1 минута",""]];
 const TEXTS=[
 {id:"t1",t:"What a mentor really does",x:`Many people assume that a mentor simply gives advice. In practice, good mentors spend far more time listening than talking. They notice when a student who is usually cheerful becomes withdrawn, and they ask a gentle question before the problem grows.
 

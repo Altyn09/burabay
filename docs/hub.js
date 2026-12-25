@@ -47,7 +47,7 @@ function clock(){const d=new Date(),h=d.getHours(),mi=h*60+d.getMinutes(),n=set(
  const a=String(set().schedule||"").split("\n").map(l=>l.match(/^\s*(\d{1,2}):(\d\d)\s+(.+)/)).filter(Boolean).map(x=>[+x[1]*60+ +x[2],x[3].trim(),pad(x[1])+":"+x[2]]).sort((x,y)=>x[0]-y[0]);
  const lit=(day().hours||[]).length,L=lit?`Фонарей на озере: ${lit}`:"Сделай что-нибудь, и на озере загорится фонарь";
  if(a.length){let i=-1;a.forEach((x,k)=>{if(mi>=x[0])i=k});const c=a[i<0?a.length-1:i],nx=a[(i+1)%a.length];$("nowT").textContent="Сейчас";$("nowB").textContent=c[1];$("nowN").textContent=`В ${nx[2]}: ${nx[1]}. ${L}`}
- else{const t=openTasks()[0];$("nowT").textContent="Следующее";$("nowB").textContent=t?t[1].title:nextItem()?.t||"Свободное время";$("nowN").textContent=L}}
+ else{const t=openTasks()[0];$("nowT").textContent="Следующее";$("nowB").textContent=t?t[1].title:nextStep()||"Свободное время";$("nowN").textContent=L}}
 
 /* ---------- задачи ---------- */
 let area="";
@@ -74,7 +74,7 @@ function drawMoney(){const all=Object.entries(S.money),M=all.filter(([,x])=>Stri
  const[y,m]=mon.split("-"),len=new Date(+y,+m,0).getDate(),cm=today.slice(0,7),left=mon==cm?len-(+today.slice(8))+1:0;
  if(view=="money"){$("mN").textContent=new Date(+y,m-1,1).toLocaleDateString("ru",{month:"long",year:"numeric"});$("mX").disabled=mon>=cm;
  const f=(v,l)=>`<div><div class="big">${v}</div><small>${l}</small></div>`;
- $("mF").innerHTML=(inn?f(tg(inn-out-sav),"осталось от доходов месяца"):"")+f(tg(out),bud?`потрачено из ${tg(bud)}`:"потрачено")+f(tg(saved),goal?`отложено на «${esc(st.goalName||"Малайзия")}» из ${tg(goal)}`:"отложено всего");
+ $("mF").innerHTML=(inn?f(tg(inn-out-sav),"осталось от доходов месяца"):"")+f(tg(out),bud?`потрачено из ${tg(bud)}`:"потрачено")+f(tg(saved),goal?`отложено на «${esc(st.goalName||"Моя цель")}» из ${tg(goal)}`:"отложено всего");
  const by={};of("out").forEach(([,x])=>by[x.cat]=(by[x.cat]||0)+ +x.sum);const cs=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=cs[0]?.[1]||1;
  $("mC").innerHTML=cs.map(([c,v])=>`<div class="r"><span>${esc(c)}</span><span class="meter"><i style="width:${v/mx*100}%"></i></span><span class="sum">${tg(v)}</span></div>`).join("")||`<p class="s">В этом месяце трат ещё нет.</p>`;
  const dd=Array.from({length:len},(_,i)=>tot(of("out").filter(([,x])=>x.date==mon+"-"+pad(i+1)))),dm=Math.max(...dd,1),lab=i=>`${nice(mon+"-"+pad(i+1))}: ${tg(dd[i])}`;
@@ -87,7 +87,7 @@ async function editMoney(id,kind){const x=id?S.money[id]:{kind,date:today,cat:CA
  const v=await ask(KIND[x.kind],f,x,!!id);if(!v)return;if(v=="del"){if(put("money",id,null))say("Удалено",()=>put("money",id,x));return}const s=num(v.sum);if(!s)return say("Впиши сумму числом");if(put("money",id||uid(),{...x,...v,sum:s,note:v.note.trim()}))say("Записано: "+tg(s))}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-m],[data-mo],[data-dl]");if(!b)return;const d=b.dataset;if(d.m)editMoney(null,d.m);else if(d.mo)editMoney(d.mo);else $("mDt").textContent=d.dl});
 $("mP").onclick=()=>{mon=moved(mon,-1);drawMoney()};$("mX").onclick=()=>{mon=moved(mon,1);drawMoney()};
-$("mSet").onclick=async()=>{const s=set(),v=await ask("Бюджет и цель",[["budget","Бюджет трат на месяц, ₸","sum"],["goalName","На что откладываешь","text"],["goalSum","Сколько нужно, ₸","sum"]],{goalName:"Малайзия",...s,budget:s.budget||"",goalSum:s.goalSum||""});if(v)put("settings","main",{...set(),budget:num(v.budget),goalName:v.goalName.trim(),goalSum:num(v.goalSum)})};
+$("mSet").onclick=async()=>{const s=set(),v=await ask("Бюджет и цель",[["budget","Бюджет трат на месяц, ₸","sum"],["goalName","На что откладываешь","text"],["goalSum","Сколько нужно, ₸","sum"]],{goalName:"",...s,budget:s.budget||"",goalSum:s.goalSum||""});if(v)put("settings","main",{...set(),budget:num(v.budget),goalName:v.goalName.trim(),goalSum:num(v.goalSum)})};
 $("mCsv").onclick=async()=>{try{await navigator.clipboard.writeText("Дата\tТип\tКатегория\tСумма\tЗаметка\n"+Object.values(S.money).filter(x=>String(x.date).startsWith(mon)).sort((a,b)=>a.date.localeCompare(b.date)).map(x=>[x.date,KIND[x.kind],x.cat,x.sum,x.note||""].map(z=>String(z).replace(/[\t\n]/g," ").replace(/^[=+@-]/,"'$&")).join("\t")).join("\n"));say("Скопировано, вставь в таблицу")}catch{say("Не удалось скопировать")}};
 
 /* ---------- свои разделы ---------- */
@@ -106,14 +106,13 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-pre]
  else{const o=S.boards[d.be],v=await ask("Раздел",boardF(false),o,true);if(!v)return;if(v=="del"){const cs=cards(d.be);if(put("boards",d.be,null)){cs.forEach(([i])=>put("cards",i,null));say("Раздел удалён",()=>{put("boards",d.be,o);cs.forEach(([i,c])=>put("cards",i,c))})}}else if(v.title.trim())put("boards",d.be,{...S.boards[d.be],title:v.title.trim(),goal:+v.goal||0})}});
 $("bL").onsubmit=e=>{e.preventDefault();const id=e.target.dataset.add,i=e.target.querySelector("input"),t=i.value.trim();if(t){i.value="";put("cards",uid(),{board:id,text:t,done:false});$("a-"+id)?.focus()}};
 $("bNew").onclick=async()=>{const v=await ask("Новый раздел",boardF(true),{type:"list"});if(v&&v!="del"&&v.title.trim())put("boards",uid(),{title:v.title.trim(),type:v.type,goal:+v.goal||0})};
-$("sSet").onclick=async()=>{const v=await ask("Настройки",[["name","Как к тебе обращаться","text"],["areas","Области задач через запятую","text"],["schedule","Распорядок: каждая строка как «07:15 Английский»","area"]],{areas:AREAS().join(", "),...set()});if(v)put("settings","main",{...set(),name:v.name.trim(),areas:v.areas,schedule:v.schedule})};
+$("sSet").onclick=async()=>{const v=await ask("Настройки",[["name","Как к тебе обращаться","text"],["steps","Пять шагов дня, каждый с новой строки","area"],["spheres","Сферы жизни через запятую","text"],["areas","Области задач через запятую","text"],["noMy","Цель «Магистратура в Малайзии»","select",[["","Показывать"],["1","Скрыть"]]],["schedule","Распорядок: каждая строка как «07:15 Английский»","area"]],{...set(),areas:AREAS().join(", "),spheres:SPH().join(", "),steps:stepNames().join("\n"),noMy:set().noMy||""});if(v)put("settings","main",{...set(),name:v.name.trim(),steps:v.steps.split("\n").slice(0,5).map((x,i)=>x.trim()==STEPS[i][1]?"":x.trim()).join("\n"),spheres:v.spheres,noMy:v.noMy,areas:v.areas,schedule:v.schedule})};
 
 /* ---------- главный экран ---------- */
 let flip=false;
 const hourWord=()=>{const h=Math.floor(Date.now()/36e5),w=Object.values(S.words),g=texts().flatMap(t=>Object.entries(t.g)).map(([en,ru])=>({en,ru})),p=w.length>=8?w:[...w,...g];return p[(h*7)%p.length]};
 function drawHome(){const w=hourWord();$("hW").innerHTML=`<span class="s">Слово этого часа</span><b lang="en">${esc(w.en)}</b><span>${flip?esc(w.ru):'<span class="s">Вспомни перевод и нажми</span>'}</span>`;
- const A=all(),n=A.filter(a=>S.items[a.id]?.done).length,p=n/A.length,x=20+p*260,y=90-Math.sin(Math.PI*p)*62,dl=Math.round((Date.UTC(2027,2,1)-Date.UTC(+today.slice(0,4),today.slice(5,7)-1,+today.slice(8)))/864e5);
- $("hG").innerHTML=`<div class="row" style="justify-content:space-between"><h2>В Малайзию</h2><a href="#route">План</a></div><svg viewBox="0 0 300 112" role="img" aria-label="Сделано ${n} из ${A.length} дел"><path d="M20 90Q150 -34 280 90" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".6"/><path d="M270 96V64l4-14 4 14v32zM282 96V64l4-14 4 14v32zM276 74h8v4h-8z" fill="#c81d3b"/><g transform="translate(${x} ${y}) rotate(${-44+88*p}) scale(1.2)"><path d="M-16 0C-8-5 8-5 17 0 8 4-8 4-16 0ZM-3-2L-9-15H-4L6-2ZM-3 2L-9 15H-4L6 2ZM-14 0L-18-7H-14L-9-1Z" fill="currentColor"/></g></svg><p><b>${n} из ${A.length}</b> дел готово${dl>0?`. До марта, когда может открыться стипендия, ${dl} дн.`:""}</p>${nextItem()?`<p class="s">Дальше: ${esc(nextItem().t)}</p>`:""}`}
+ drawGoalTile()}
 $("hW").onclick=()=>{flip=!flip;drawHome()};
 
 /* ---------- быстрая запись ---------- */
@@ -154,8 +153,8 @@ let dict=null,base="";
 $("mic").onclick=()=>{if($("mic").classList.contains("on"))return dict.stop().catch(()=>{});base=$("qI").value?$("qI").value+" ":"";dict.start().catch(()=>$("qOut").textContent="Микрофон недоступен, напиши текстом.")};
 
 /* ---------- копия данных ---------- */
-const backup=()=>JSON.stringify({app:"burabay",v:1,date:today,data:S});
-function restore(t){let o;try{o=JSON.parse(t)}catch{}const D=o?.app=="burabay"&&o.data;if(!D)return say("Это не похоже на копию. Скопируй её заново целиком.")||false;let n=0;
+const backup=()=>JSON.stringify({app:"grow",v:1,date:today,data:S});
+function restore(t){let o;try{o=JSON.parse(t)}catch{}const D=["grow","burabay"].includes(o?.app)&&o.data;if(!D)return say("Это не похоже на копию. Скопируй её заново целиком.")||false;let n=0;
  for(const l of LISTS)for(const[id,v]of Object.entries(D[l]||{}))if(v&&typeof v=="object"&&!Array.isArray(v)&&/^[\w-]{1,80}$/.test(id)){n++;if(local)S[l]={...S[l],[id]:v};else if(!same(S[l][id],v))put(l,id,v)}
  if(local){localStorage.setItem("my-path",JSON.stringify(S));cache()}draw();say("Готово, записей перенесено: "+n);return true}
 $("bkC").onclick=async()=>{try{await navigator.clipboard.writeText(backup());say("Скопировано. Теперь вставь копию в приложении.")}catch{ask("Выдели весь текст и скопируй",[["t","Копия данных","area"]],{t:backup()})}};
@@ -163,10 +162,10 @@ async function askRestore(){const v=await ask("Восстановить из к�
 $("bkI").onclick=askRestore;
 
 /* ---------- запуск ---------- */
-let view="today",queued=0;const DRAW={today:()=>{drawToday();drawTasks();drawMoney();drawBoards();drawHome();clock();const s=today+new Date().getHours()+(S.days[today]?.hours||[]).length;if(draw.s!=s){const first=!draw.s;draw.s=s;first?land():setTimeout(land,350)}},tasks:drawTasks,money:drawMoney,read:()=>{drawText();drawPlans()},words:()=>{drawCard();drawWords()},speak:drawToday,route:drawPlans,portfolio:drawPlans,more:drawBoards};
+let view="today",queued=0;const DRAW={today:()=>{drawToday();drawTasks();drawMoney();drawBoards();drawHome();clock();const s=today+new Date().getHours()+(S.days[today]?.hours||[]).length;if(draw.s!=s){const first=!draw.s;draw.s=s;first?land():setTimeout(land,350)}},tasks:drawTasks,money:drawMoney,read:()=>{drawText();drawPlans()},words:()=>{drawCard();drawWords()},speak:drawToday,grow:drawGoals,route:drawPlans,portfolio:drawPlans,more:drawBoards};
 function paint(){queued=0;const ae=document.activeElement,a=ae?.id,tv=a&&ae.tagName=="INPUT"&&$("bL").contains(ae)?ae.value:"";DRAW[view]();if(tv&&$(a))$(a).value=tv;if(a&&document.activeElement?.id!=a&&!$("dlg").open)$(a)?.focus({preventScroll:true})}
 function draw(){if(!queued)queued=requestAnimationFrame(paint)}
-const TAB={today:"today",tasks:"tasks",money:"money",read:"read",words:"read",speak:"read",route:"route",portfolio:"route",more:"more"};
+const TAB={today:"today",tasks:"tasks",money:"money",read:"read",words:"read",speak:"read",grow:"grow",route:"grow",portfolio:"grow",more:"more"};
 function route(first){const h=location.hash.slice(1),v=TAB[h]?h:"today";Object.keys(TAB).forEach(x=>$("v-"+x).hidden=x!=v);$("scene").hidden=v!="today";view=v;if(first!==true)paint();document.querySelectorAll("#tabs a").forEach(a=>a.dataset.tab==TAB[v]?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));if(first!==true)scrollTo(0,0)}
 addEventListener("hashchange",route);
 let lastMin="";setInterval(()=>{if(key()!=today&&!noteDirty){today=key();cue=dayNo()%CUES.length;cur=null;mon=today.slice(0,7);draw()}const n=pad(new Date().getHours())+pad(new Date().getMinutes());if(n!=lastMin){lastMin=n;clock();if(n%10==0&&view=="today"&&!document.hidden){land();if(n%100==0){flip=false;drawHome()}}}},5000);
