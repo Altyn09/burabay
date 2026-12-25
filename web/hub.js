@@ -155,7 +155,7 @@ $("mic").onclick=()=>{if($("mic").classList.contains("on"))return dict.stop().ca
 /* ---------- копия данных ---------- */
 const backup=()=>JSON.stringify({app:"grow",v:1,date:today,data:S});
 function restore(t){let o;try{o=JSON.parse(t)}catch{}const D=["grow","burabay"].includes(o?.app)&&o.data;if(!D)return say("Это не похоже на копию. Скопируй её заново целиком.")||false;let n=0;
- for(const l of LISTS)for(const[id,v]of Object.entries(D[l]||{}))if(v&&typeof v=="object"&&!Array.isArray(v)&&/^[\w-]{1,80}$/.test(id)){n++;if(local)S[l]={...S[l],[id]:v};else if(!same(S[l][id],v))put(l,id,v)}
+ for(const l of LISTS)for(const[id,v]of Object.entries(D[l]||{}))if(v&&typeof v=="object"&&!Array.isArray(v)&&/^[\w-]{1,80}$/.test(id)){n++;if(local&&same(S[l][id],v))continue;if(local)window.NATIVE?.touched?.(l,id,S[l][id]);if(local)S[l]={...S[l],[id]:v};else if(!same(S[l][id],v))put(l,id,v)}
  if(local){localStorage.setItem("my-path",JSON.stringify(S));cache()}draw();say("Готово, записей перенесено: "+n);return true}
 $("bkC").onclick=async()=>{try{await navigator.clipboard.writeText(backup());say("Скопировано. Теперь вставь копию в приложении.")}catch{ask("Выдели весь текст и скопируй",[["t","Копия данных","area"]],{t:backup()})}};
 async function askRestore(){const v=await ask("Восстановить из копии",[["t","Вставь сюда скопированный текст","area"]]);return v?.t?.trim()?restore(v.t.trim()):false}
@@ -181,7 +181,7 @@ async function connect(){
  const slow=setTimeout(()=>{if(!ready)say("Облако долго не отвечает. Проверь интернет.")},10000);
  const[db,user]=await Promise.all([use("db"),use("user")]);const id=db&&user?await user.id():null;
  if(id){if(who&&who!=id)LISTS.forEach(l=>{S[l]={};delete S0[l];delete pend[l]});who=id;draw()}
- if(!id){who="";clearTimeout(slow);local=ready=true;try{Object.assign(S,JSON.parse(localStorage.getItem("my-path"))||{})}catch{}$("sync").textContent=window.NATIVE?"Всё хранится только на этом телефоне.":"Данные хранятся только в этом браузере. Войди в Claude, чтобы видеть их на телефоне.";window.NATIVE?.init();return draw()}
+ if(!id){who="";clearTimeout(slow);local=ready=true;try{Object.assign(S,JSON.parse(localStorage.getItem("my-path"))||{})}catch{}$("sync").textContent=window.NATIVE?"Записи хранятся только на этом устройстве.":"Данные хранятся только в этом браузере. Войди в Claude, чтобы видеть их на телефоне.";window.NATIVE?.init();return draw()}
  cols=Object.fromEntries(LISTS.map(l=>[l,db.collection("data/users/"+id+"/lists/"+l)]));const got=new Set();
  LISTS.forEach(l=>cols[l].onSnapshot(s=>{const n={};s.docs.forEach(d=>n[d.id]=d.data());const fresh=!s.metadata.fromCache;if(!fresh&&!s.docs.length&&Object.keys(S[l]).length)return;for(const k in chains){const[a,i]=k.split("/");if(a==l){if(S[l][i])n[i]=S[l][i];else delete n[i]}}
   if(fresh&&!ready)base0[l]={...n};for(const[i,d]of Object.entries(pend[l]||{}))if(d)n[i]=merge(n[i],d);else delete n[i];

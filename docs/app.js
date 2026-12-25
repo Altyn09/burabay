@@ -11,6 +11,7 @@ const chains={};
 /* хранение: по документу на запись, в личном разделе */
 function say(t,undo){const m=$("msg");m.replaceChildren(t);if(undo){const b=document.createElement("button");b.textContent="Вернуть";b.onclick=()=>{undo();m.hidden=true};m.append(b)}m.hidden=false;clearTimeout(say.t);say.t=setTimeout(()=>m.hidden=true,undo?7000:3500)}
 function put(l,id,data){
+ window.NATIVE?.touched?.(l,id,S[l][id]);
  const hr=new Date().getHours(),lit=S.days[today]?.hours||[];
  if(l=="days"&&id==today&&data&&!lit.includes(hr))data={...data,hours:[...lit,hr]};
  if(!ready&&S0[l]===undefined)S0[l]={...S[l]};
