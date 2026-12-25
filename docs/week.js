@@ -3,7 +3,7 @@ let wk=0;
 const monday=(k=today)=>{const d=new Date(k+"T12:00");return plus(k,-((d.getDay()+6)%7))};
 const weekStart=()=>plus(monday(),wk*7);
 function weekData(m){const D=Array.from({length:7},(_,i)=>plus(m,i)),has=k=>D.includes(k),out=Object.values(S.money).filter(x=>x.kind=="out"&&has(x.date)),by={};out.forEach(x=>by[x.cat]=(by[x.cat]||0)+ +x.sum);
- return{D,steps:STEPS.map(s=>D.filter(k=>isOn(day(k),s[0])).length),act:D.filter(k=>count(k)).length,
+ return{D,steps:STEPS.map(s=>D.filter(k=>isOn(day(k),s[0])).length),focus:D.reduce((a,k)=>a+(+day(k).focus||0),0),act:D.filter(k=>count(k)).length,
   tasks:Object.values(S.tasks).reduce((n,t)=>n+(t.done&&has(t.at)?1:0)+Object.keys(t.log||{}).filter(has).length,0),
   out:out.reduce((a,x)=>a+ +x.sum,0),top:Object.entries(by).sort((a,b)=>b[1]-a[1])[0],words:Object.values(S.words).filter(w=>has(w.added)).length,
   cnt:Object.values(S.boards).filter(b=>b.type=="count").map(b=>[b.title,D.reduce((a,k)=>a+(b.log?.[k]||0),0)])}}
@@ -11,7 +11,7 @@ function drawWeek(){const m=weekStart(),d=weekData(m),p=weekData(plus(m,-7)),nm=
  $("wkN").textContent=nice(m)+" – "+nice(plus(m,6));$("wkX").disabled=wk>=0;
  $("wkB").innerHTML=nm.map((n,i)=>`<div class="r"><span>${esc(n)}</span><span class="meter"><i style="width:${d.steps[i]/7*100}%"></i></span><span class="sum">${d.steps[i]} из 7</span></div>`).join("");
  const f=(v,l)=>`<div><div class="big">${v}</div><small>${l}</small></div>`,dm=d.out-p.out;
- $("wkF").innerHTML=f(d.act,"активных дней")+f(d.tasks,"задач сделано")+f(d.words,"новых слов")+f(tg(d.out),p.out&&d.out&&wk<0?`потрачено, на ${tg(Math.abs(dm))} ${dm>0?"больше":"меньше"} прошлой недели`:"потрачено")+d.cnt.map(([t,n])=>f(nf(n),esc(t.toLowerCase()))).join("");
+ $("wkF").innerHTML=f(d.act,"активных дней")+f(d.tasks,"задач сделано")+f(d.words,"новых слов")+(d.focus?f(d.focus,"минут фокуса"):"")+f(tg(d.out),p.out&&d.out&&wk<0?`потрачено, на ${tg(Math.abs(dm))} ${dm>0?"больше":"меньше"} прошлой недели`:"потрачено")+d.cnt.map(([t,n])=>f(nf(n),esc(t.toLowerCase()))).join("");
  const best=Math.max(...d.steps),low=Math.min(...d.steps),w=S.wheel[Object.keys(S.wheel).sort().pop()]?.scores||{},weak=SPH().filter(s=>w[s]).sort((a,b)=>w[a]-w[b])[0],L=[];
  if(!d.act)L.push(wk?"На этой неделе отметок не было.":"Неделя только начинается. Хватит одного лепестка.");
  else{L.push(`Лучше всего получалось: ${nm[d.steps.indexOf(best)]}.`);if(low<best&&fut>=4)L.push(`Реже всего: ${nm[d.steps.indexOf(low)]}. Попробуй сделать это первым делом утром.`)}

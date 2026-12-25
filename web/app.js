@@ -4,7 +4,7 @@ const back=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return
 const dayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const nice=k=>{const[y,m,d]=k.split("-");return new Date(+y,m-1,+d).toLocaleDateString("ru",{day:"numeric",month:"long"})};
 const safe=u=>/^https:\/\//i.test(u||"")?u:"";
-const LISTS=["days","words","items","links","texts","feed","tasks","money","boards","cards","settings","goals","wheel","weeks"],S=Object.fromEntries(LISTS.map(l=>[l,{}]));
+const LISTS=["days","words","items","links","texts","feed","tasks","money","boards","cards","settings","goals","wheel","weeks","tests"],S=Object.fromEntries(LISTS.map(l=>[l,{}]));
 let ready=false,cols=null,local=false,sample=null,tts=null,cue=dayNo()%CUES.length,cur=null,shown=false,tick=null,today=key(),noteDirty=false;
 const chains={};
 
@@ -56,7 +56,7 @@ function drawToday(){
  $("days").innerHTML=Array.from({length:14},(_,i)=>{const k=back(13-i),n=count(k);return `<div title="${nice(k)}: ${n} из 5"><svg viewBox="-20 -20 40 40" role="img" aria-label="${nice(k)}: ${n} из 5">${[0,1,2,3,4].map(j=>`<path class="${j<n?"on":""}" transform="rotate(${j*72})" d="M0-2C-10-8-9-19 0-18C9-19 10-8 0-2Z"/>`).join("")}</svg>${+k.slice(8)}</div>`}).join("");
  let s=0,i=count(today)?0:1;while(count(back(i))){s++;i++}
  $("fS").textContent=s;$("fD").textContent=Object.keys(S.days).filter(count).length;$("fW").textContent=Object.keys(S.words).length;$("fP").textContent=Object.values(S.items).filter(x=>x.done).length;
- $("log").innerHTML=Object.keys(S.days).filter(k=>S.days[k].text).sort().reverse().slice(0,60).map(k=>`<li><span class="t"><small>${nice(k)}</small><br>${esc(S.days[k].text)}</span></li>`).join("")||`<li class="s">Здесь появятся твои записи.</li>`}
+ $("log").innerHTML=Object.keys(S.days).filter(k=>S.days[k].text).sort().reverse().slice(0,$("log").dataset.all?200:3).map(k=>`<li><span class="t"><small>${nice(k)}</small><br>${esc(S.days[k].text)}</span></li>`).join("")||`<li class="s">Здесь появятся твои записи.</li>`}
 $("steps").onclick=e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset.s;flipStep(s)};
 $("cueN").onclick=()=>{cue=(cue+1)%CUES.length;drawToday()};
 $("timer").onclick=()=>{const b=$("timer"),lab="Старт: 1 мин подготовка + 2 мин речь";if(tick){clearInterval(tick);tick=null;b.textContent=lab;return}
@@ -130,5 +130,4 @@ function drawPlans(){list("dL",DOCS.map(([id,t,h])=>itemLi({id,t,h})).join(""));
  $("road").innerHTML=ROAD.map(([a,b,w,t])=>`<li class="${today>b?"past":today>=a?"now":""}"><time>${w}</time><span>${t}</span></li>`).join("");
  const L=Object.entries(S.links);$("uL").innerHTML=L.filter(x=>x[1].kind=="uni").sort((a,b)=>(a[1].due||"9").localeCompare(b[1].due||"9")).map(linkLi).join("");
  $("links").innerHTML=[...Object.entries(S.feed).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7).filter(([,v])=>safe(v.url)).map(([k,v])=>`<li><span class="t"><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a><br><small>Статья дня, ${esc(nice(k))}. ${esc(v.why)}</small></span></li>`),...L.filter(x=>x[1].kind!="uni").reverse().map(linkLi)].join("")||`<li class="s">Сохраняй сюда найденные статьи.</li>`}
-$("src").innerHTML=SRC.map(([t,d,u])=>`<li><span class="t"><a href="${u}" target="_blank" rel="noopener">${t}</a><br><small>${d}</small></span></li>`).join("");
 

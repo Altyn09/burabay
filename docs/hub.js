@@ -7,9 +7,9 @@ const when=k=>k==today?"Сегодня":k==plus(today,1)?"Завтра":k==plus(
 
 /* окно ввода: поля [имя, подпись, тип, варианты] */
 function ask(title,fields,val={},del){return new Promise(res=>{const d=$("dlg");let out=null;
- d.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${fields.map(([n,l,t,o])=>{const v=val[n]??"";const c=t=="select"?`<select name="${n}">${[...new Set([...o.map(x=>Array.isArray(x)?x[0]:x),...(v&&!o.some(x=>(Array.isArray(x)?x[0]:x)==v)?[v]:[])])].map(k=>{const x=o.find(x=>Array.isArray(x)&&x[0]==k);return `<option value="${esc(k)}"${k==v?" selected":""}>${esc(x?x[1]:k)}</option>`}).join("")}</select>`:t=="area"?`<textarea name="${n}" rows="7">${esc(v)}</textarea>`:`<input name="${n}" type="${t=="sum"?"text":t}"${t=="sum"?' inputmode="decimal"':""} value="${esc(v)}"${o=="req"?" required":""}>`;return `<label>${esc(l)}${c}</label>`}).join("")}<div class="row"><button class="go" value="ok">Сохранить</button><button type="button" data-c="1">Отмена</button>${del?'<button type="button" class="x" data-d="1">Удалить</button>':""}</div></form>`;
+ d.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2>${fields.map(([n,l,t,o])=>{const v=val[n]??"";const c=t=="multi"?`<span class="multi">${o.map(([k,x])=>`<span><input type="checkbox" id="mu-${k}" name="${n}" value="${k}"${(v||[]).includes(k)?" checked":""}><span class="chip">${esc(x)}</span></span>`).join("")}</span>`:t=="select"?`<select name="${n}">${[...new Set([...o.map(x=>Array.isArray(x)?x[0]:x),...(v&&!o.some(x=>(Array.isArray(x)?x[0]:x)==v)?[v]:[])])].map(k=>{const x=o.find(x=>Array.isArray(x)&&x[0]==k);return `<option value="${esc(k)}"${k==v?" selected":""}>${esc(x?x[1]:k)}</option>`}).join("")}</select>`:t=="area"?`<textarea name="${n}" rows="7">${esc(v)}</textarea>`:`<input name="${n}" type="${t=="sum"?"text":t}"${t=="sum"?' inputmode="decimal"':""} value="${esc(v)}"${o=="req"?" required":""}>`;return t=="multi"?`<div class="lab">${esc(l)}${c}</div>`:`<label>${esc(l)}${c}</label>`}).join("")}<div class="row"><button class="go" value="ok">Сохранить</button><button type="button" data-c="1">Отмена</button>${del?'<button type="button" class="x" data-d="1">Удалить</button>':""}</div></form>`;
  d.onclick=e=>{if(e.target.dataset.c||e.target==d)d.close();if(e.target.dataset.d){out="del";d.close()}};
- d.firstChild.onsubmit=e=>{e.preventDefault();out=Object.fromEntries(new FormData(e.target));d.close()};
+ d.firstChild.onsubmit=e=>{e.preventDefault();const fd=new FormData(e.target);out=Object.fromEntries(fd);fields.forEach(f=>{if(f[2]=="multi")out[f[0]]=fd.getAll(f[0])});d.close()};
  d.onclose=()=>res(out);d.showModal()})}
 const num=s=>{const n=parseFloat(String(s).replace(/[\s\u00a0₸]/g,"").replace(",","."));return isFinite(n)&&n>0?Math.min(n,1e10):0};
 
@@ -47,7 +47,7 @@ function clock(){const d=new Date(),h=d.getHours(),mi=h*60+d.getMinutes(),n=set(
  const a=String(set().schedule||"").split("\n").map(l=>l.match(/^\s*(\d{1,2}):(\d\d)\s+(.+)/)).filter(Boolean).map(x=>[+x[1]*60+ +x[2],x[3].trim(),pad(x[1])+":"+x[2]]).sort((x,y)=>x[0]-y[0]);
  const lit=(day().hours||[]).length,L=lit?`Фонарей на озере: ${lit}`:"Сделай что-нибудь, и на озере загорится фонарь";
  if(a.length){let i=-1;a.forEach((x,k)=>{if(mi>=x[0])i=k});const c=a[i<0?a.length-1:i],nx=a[(i+1)%a.length];$("nowT").textContent="Сейчас";$("nowB").textContent=c[1];$("nowN").textContent=`В ${nx[2]}: ${nx[1]}. ${L}`}
- else{const t=openTasks()[0];$("nowT").textContent="Следующее";$("nowB").textContent=t?t[1].title:nextStep()||"Свободное время";$("nowN").textContent=L}}
+ else{const t=openTasks()[0];$("nowT").textContent="Следующее";$("nowB").textContent=t?t[1].title:nextStep()||"Свободное время";$("nowN").textContent=L};focusTick()}
 
 /* ---------- задачи ---------- */
 let area="";
@@ -162,10 +162,10 @@ async function askRestore(){const v=await ask("Восстановить из к�
 $("bkI").onclick=askRestore;
 
 /* ---------- запуск ---------- */
-let view="today",queued=0;const DRAW={today:()=>{drawToday();drawTasks();drawMoney();drawBoards();drawHome();drawFocus();clock();const s=today+new Date().getHours()+(S.days[today]?.hours||[]).length;if(draw.s!=s){const first=!draw.s;draw.s=s;first?land():setTimeout(land,350)}},tasks:drawTasks,money:drawMoney,read:()=>{drawText();drawPlans()},words:()=>{drawCard();drawWords()},speak:drawToday,grow:drawGoals,week:drawWeek,route:drawPlans,portfolio:drawPlans,more:drawBoards};
+let view="today",queued=0;const DRAW={today:()=>{drawToday();drawTasks();drawMoney();drawBoards();drawHome();drawFocus();dayScore();clock();const s=today+new Date().getHours()+(S.days[today]?.hours||[]).length;if(draw.s!=s){const first=!draw.s;draw.s=s;first?land():setTimeout(land,350)}},tasks:drawTasks,money:drawMoney,read:()=>{drawText();drawPlans()},tests:drawTests,mats:drawPlans,words:()=>{drawCard();drawWords()},speak:drawToday,grow:drawGoals,week:drawWeek,route:drawPlans,portfolio:drawPlans,more:drawBoards};
 function paint(){queued=0;const ae=document.activeElement,a=ae?.id,tv=a&&ae.tagName=="INPUT"&&$("bL").contains(ae)?ae.value:"";DRAW[view]();if(tv&&$(a))$(a).value=tv;if(a&&document.activeElement?.id!=a&&!$("dlg").open)$(a)?.focus({preventScroll:true})}
 function draw(){if(!queued)queued=requestAnimationFrame(paint)}
-const TAB={today:"today",tasks:"tasks",money:"money",read:"read",words:"read",speak:"read",grow:"grow",week:"grow",route:"grow",portfolio:"grow",more:"more"};
+const TAB={today:"today",tasks:"tasks",money:"money",read:"read",words:"read",speak:"read",tests:"read",mats:"read",grow:"grow",week:"grow",route:"grow",portfolio:"grow",more:"more"};
 function route(first){const h=location.hash.slice(1),v=TAB[h]?h:"today";Object.keys(TAB).forEach(x=>$("v-"+x).hidden=x!=v);$("scene").hidden=v!="today";view=v;if(first!==true)paint();document.querySelectorAll("#tabs a").forEach(a=>a.dataset.tab==TAB[v]?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));if(first!==true)scrollTo(0,0)}
 addEventListener("hashchange",route);
 let lastMin="";setInterval(()=>{if(key()!=today&&!noteDirty){today=key();cue=dayNo()%CUES.length;cur=null;mon=today.slice(0,7);draw()}const n=pad(new Date().getHours())+pad(new Date().getMinutes());if(n!=lastMin){lastMin=n;clock();if(n%10==0&&view=="today"&&!document.hidden){land();if(n%100==0){flip=false;drawHome()}}}},5000);
@@ -190,3 +190,4 @@ async function connect(){
   if(ch){cache();draw()}},()=>{clearTimeout(slow);say("Не удалось открыть данные. Обнови страницу.")}))}
 const base0={},eq=(a,b)=>{const x=Object.keys(a);return x.length==Object.keys(b).length&&x.every(k=>k in b&&(a[k]===b[k]||stable(a[k])==stable(b[k])))},stable=o=>JSON.stringify(o,(k,v)=>v&&typeof v=="object"&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort(([a],[b])=>a<b?-1:1)):v);
 connect();
+$("logA").onclick=()=>{$("log").dataset.all="1";$("logA").hidden=true;drawToday()};

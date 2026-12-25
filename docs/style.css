@@ -71,3 +71,9 @@ dialog{border:0;border-radius:26px;padding:24px;width:min(460px,calc(100vw - 32p
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#snow{display:none}}
 .b.trip .meter i{background:currentColor}#whL li{align-items:center}#whL .c{border:1.5px solid var(--line);font-size:20px}
 .board>.row>div{flex:1}
+.skills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.skill{border:0;border-radius:20px;background:var(--tint);padding:16px;display:grid;gap:4px;text-align:left;min-height:0}.skill[aria-pressed=true]{background:var(--teal);color:#fff}.skill[aria-pressed=true] small{color:#c3dedb}
+@media(max-width:620px){.skills{grid-template-columns:1fr 1fr}}
+.multi{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.multi>span{position:relative}.multi input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}.multi .chip{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:22px;font-size:15px;color:var(--ink)}.multi input:checked+.chip{background:var(--ink);color:var(--bg);border-color:var(--ink)}.multi input:focus-visible+.chip{outline:3px solid var(--red);outline-offset:2px}.lab{font-size:14px;color:var(--soft)}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border-radius:22px;background:var(--btn);color:#fff;font-weight:600;text-decoration:none}
+#fcB{align-self:flex-start;margin-top:10px;background:#08191fd9;border-color:#ffffff40;color:#fff}#tsC{max-width:620px;height:auto}
+#now{margin-top:auto}
