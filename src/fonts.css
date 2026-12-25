@@ -1,0 +1,10 @@
+@import "@fontsource-variable/unbounded";
+@import "@fontsource-variable/golos-text";
+:root{--hd:"Unbounded Variable","Golos Text Variable",system-ui,sans-serif;--top:env(safe-area-inset-top,0px)}
+body{font-family:"Golos Text Variable",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+#gen,#uFind,#aiS,claude-share{display:none!important}
+#scene{height:calc(clamp(430px,66vh,600px) + var(--top))}#scene .w{padding-top:calc(22px + var(--top))}
+body:has(#scene[hidden]){padding-top:var(--top)}
+body:has(#scene[hidden])::before{content:"";position:fixed;inset:0 0 auto;height:var(--top);background:#0b4a4b;z-index:7}
+button,a{touch-action:manipulation}
+@media(min-width:900px){body{padding-bottom:0}}
