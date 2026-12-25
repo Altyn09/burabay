@@ -17,8 +17,9 @@
  <div id="now"><small id="nowT"></small><b id="nowB"></b><small id="nowN"></small></div></div></header>
 <main class="w">
 <section id="v-today">
- <div style="margin-top:-26px"><form id="quick"><input id="qI" autocomplete="off" aria-label="Быстрая запись" placeholder="Обед 2500, завтра отчёт по Ак орде…"><button type="button" id="mic" hidden aria-label="Сказать голосом"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="go" id="qB" aria-label="Добавить"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form><div id="qOut" class="s" role="status">Напиши одной строкой, а я разложу: задача, трата, слово или запись в дневник.</div></div>
+ <div style="margin-top:-26px"><form id="quick"><input id="qI" autocomplete="off" aria-label="Быстрая запись" placeholder="Обед 2500, завтра купить книгу…"><button type="button" id="mic" hidden aria-label="Сказать голосом"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="go" id="qB" aria-label="Добавить"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form><div id="qOut" class="s" role="status">Напиши одной строкой, а я разложу: задача, трата, слово или запись в дневник.</div></div>
  <div class="cue" id="setup" hidden></div>
+ <div class="cue" id="foc" hidden></div>
  <div class="bento">
   <div class="b flower"><svg id="flower" viewBox="0 0 400 400" role="img" aria-label="Гибискус: каждый шаг дня раскрывает лепесток"></svg><div><h2>Пять шагов дня</h2><ol class="steps" id="steps"></ol></div></div>
   <div class="b tasks"><div class="row" style="justify-content:space-between"><h2>Задачи</h2><a href="#tasks">Все</a></div><ul class="list" id="hT"></ul></div>
@@ -82,15 +83,25 @@
 </section>
 
 <section id="v-grow" hidden>
- <nav class="seg" aria-label="Раздел"><a href="#grow" aria-current=page>Цели</a><a href="#route">Магистратура</a><a href="#portfolio">Портфолио</a></nav>
+ <nav class="seg" aria-label="Раздел"><a href="#grow" aria-current=page>Цели</a><a href="#week">Неделя</a><a href="#route">Магистратура</a><a href="#portfolio">Портфолио</a></nav>
  <div class="row" style="justify-content:space-between"><h1>Мои цели</h1><button class="go" id="gN">Новая цель</button></div>
  <div class="row" id="gI" role="group" aria-label="Идеи целей"></div>
  <div class="boards" id="gL"></div>
  <div class="cols"><div class="sec"><h2>Колесо жизни</h2><p class="s" id="whT"></p><svg id="wh" class="wide" viewBox="-185 -185 370 370" role="img" style="max-width:420px;margin-inline:auto"></svg></div><ul class="list" id="whL"></ul></div>
 </section>
 
+<section id="v-week" hidden>
+ <nav class="seg" aria-label="Раздел"><a href="#grow">Цели</a><a href="#week" aria-current=page>Неделя</a><a href="#route">Магистратура</a><a href="#portfolio">Портфолио</a></nav>
+ <div class="row" style="justify-content:space-between"><h1>Обзор недели</h1><div class="row"><button id="wkL" aria-label="Предыдущая неделя">‹</button><b id="wkN"></b><button id="wkX" aria-label="Следующая неделя">›</button></div></div>
+ <p id="wkP" class="cue" hidden></p>
+ <div class="figs" id="wkF"></div>
+ <div class="cols"><div class="sec"><h2>Шаги дня</h2><div class="bars" id="wkB"></div></div>
+ <div class="sec"><h2>Что видно</h2><p id="wkT"></p></div></div>
+ <div class="sec"><h2>Мои выводы</h2><label class="wide" for="wkW">Главная победа недели</label><input id="wkW" maxlength="300" placeholder="Даже маленькая"><label class="wide" for="wkO">Один фокус на следующую неделю</label><input id="wkO" maxlength="200" placeholder="Например: ложиться до 23:00"><button class="go" id="wkS">Сохранить</button></div>
+</section>
+
 <section id="v-route" hidden>
- <nav class="seg" aria-label="Раздел"><a href="#grow">Цели</a><a href="#route" aria-current=page>Магистратура</a><a href="#portfolio">Портфолио</a></nav>
+ <nav class="seg" aria-label="Раздел"><a href="#grow">Цели</a><a href="#week">Неделя</a><a href="#route" aria-current=page>Магистратура</a><a href="#portfolio">Портфолио</a></nav>
  <div class="sec"><h2>Главное окно может открыться уже в марте</h2><p>В 2026 году заявки на государственную стипендию Malaysia International Scholarship закончили принимать 3 апреля. Если в 2027 будет так же, IELTS в мае опоздает. Даты 2027 года ещё не объявлены.</p><p class="s">Сроки и требования взяты из статей о стипендии, а не с официального сайта. Проверь их на <a href="https://biasiswa.mohe.gov.my">biasiswa.mohe.gov.my</a>.</p><ol class="road" id="road"></ol></div>
  <div class="cols">
   <div class="sec"><h2>Документы</h2><ul class="list" id="dL"></ul></div>
@@ -101,7 +112,7 @@
 </section>
 
 <section id="v-portfolio" hidden>
- <nav class="seg" aria-label="Раздел"><a href="#grow">Цели</a><a href="#route">Магистратура</a><a href="#portfolio" aria-current=page>Портфолио</a></nav>
+ <nav class="seg" aria-label="Раздел"><a href="#grow">Цели</a><a href="#week">Неделя</a><a href="#route">Магистратура</a><a href="#portfolio" aria-current=page>Портфолио</a></nav>
  <div class="sec"><h2>Собери портфолио из того, что уже делаешь</h2><p>Отметь готовое и добавь ссылку на файл. Имена учеников в примерах убирай.</p></div>
  <ul class="list" id="pL"></ul>
  <form id="pF" class="row"><input id="pT" style="flex:1 1 240px;width:auto" placeholder="Своё дело для портфолио" required aria-label="Новое дело"><button>Добавить</button></form>
@@ -122,5 +133,6 @@
 <script src="data.js"></script>
 <script src="app.js"></script>
 <script src="grow.js"></script>
+<script src="week.js"></script>
 <script src="hub.js"></script>
 </body></html>

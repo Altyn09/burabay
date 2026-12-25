@@ -4,7 +4,7 @@ const back=n=>{const d=new Date();d.setHours(12);d.setDate(d.getDate()-n);return
 const dayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
 const nice=k=>{const[y,m,d]=k.split("-");return new Date(+y,m-1,+d).toLocaleDateString("ru",{day:"numeric",month:"long"})};
 const safe=u=>/^https:\/\//i.test(u||"")?u:"";
-const LISTS=["days","words","items","links","texts","feed","tasks","money","boards","cards","settings","goals","wheel"],S=Object.fromEntries(LISTS.map(l=>[l,{}]));
+const LISTS=["days","words","items","links","texts","feed","tasks","money","boards","cards","settings","goals","wheel","weeks"],S=Object.fromEntries(LISTS.map(l=>[l,{}]));
 let ready=false,cols=null,local=false,sample=null,tts=null,cue=dayNo()%CUES.length,cur=null,shown=false,tick=null,today=key(),noteDirty=false;
 const chains={};
 

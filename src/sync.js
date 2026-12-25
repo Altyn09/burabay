@@ -22,11 +22,14 @@ export function sync(){if(!on()||!ses||ses.lost)return Promise.resolve();if(busy
  return busy=(async()=>{try{await fresh();try{await pull()}catch(e){if(e.status!=401)throw e;await fresh(true);await pull()}await push();note=""}catch(e){note=ses?.lost?"":navigator.onLine===false||!e.status?"Нет связи. Записи сохранены здесь и уйдут позже.":"Облако не ответило ("+(e.code||e.status)+"). Попробую ещё раз."}finally{busy=null;show();if(again){again=false;clearTimeout(timer);timer=setTimeout(sync,300)}}})()}
 function show(){if(!on())return;const n=Object.keys(st.out).length,t=!ses?"Выключена. Войди на каждом устройстве, и записи станут общими.":ses.lost?"Вход устарел. Войди ещё раз, записи на месте.":note||(n?`Отправляю: ${n}`:"Включена. Записи одинаковые на всех твоих устройствах.");
  $("syT").textContent=t;$("syIn").hidden=!!ses&&!ses.lost;$("syOut").hidden=$("syNow").hidden=!ses||!!ses.lost;$("sync").textContent=ses?t:"Записи хранятся только на этом устройстве."}
-export function initSync(){if(!on())return;$("syS").hidden=false;show();
+export function initSync(){if(!on())return;
+ /* после обновления с новыми видами записей перечитываем облако целиком */
+ if(st.lists!=LISTS.length){st.at="";st.lists=LISTS.length;saveSt()}
+ $("syS").hidden=false;show();
  $("syIn").onclick=async()=>{const v=await ask("Вход",[["email","Почта","email","req"],["password","Пароль","password","req"]],{email:ses?.email||""});if(!v)return;$("syT").textContent="Вхожу…";const was=ses?.id;
   try{setSes(await login("password",{email:v.email.trim(),password:v.password}))}catch(e){show();return say(e.code=="invalid_credentials"||e.status==400?"Почта или пароль не подходят":e.status?"Не получилось войти ("+(e.code||e.status)+")":"Нет связи с облаком")}
-  if(was!=ses.id){st={at:"",out:{}};for(const l of LISTS)if(!SKIP.includes(l))for(const id in S[l])st.out[l+"/"+id]={b:null,n:1,first:true};saveSt()}
+  if(was!=ses.id){st={at:"",out:{},lists:LISTS.length};for(const l of LISTS)if(!SKIP.includes(l))for(const id in S[l])st.out[l+"/"+id]={b:null,n:1,first:true};saveSt()}
   $("syT").textContent="Собираю записи…";await sync();if(!note)say("Синхронизация включена");localStorage.setItem("started","1");$("setup").hidden=true};
  $("syNow").onclick=async()=>{await sync();say(note||"Всё свежее")};
- $("syOut").onclick=async()=>{await sync();if(Object.keys(st.out).length)return say("Есть неотправленные записи. Подключись к интернету и попробуй снова.");call("/auth/v1/logout?scope=local",{method:"POST"}).catch(()=>{});ses=null;st={at:"",out:{}};localStorage.removeItem("sync-user");saveSt();show();say("Выход выполнен. Записи на этом устройстве остались.")};
+ $("syOut").onclick=async()=>{await sync();if(Object.keys(st.out).length)return say("Есть неотправленные записи. Подключись к интернету и попробуй снова.");call("/auth/v1/logout?scope=local",{method:"POST"}).catch(()=>{});ses=null;st={at:"",out:{},lists:LISTS.length};localStorage.removeItem("sync-user");saveSt();show();say("Выход выполнен. Записи на этом устройстве остались.")};
  document.addEventListener("visibilitychange",()=>{clearTimeout(timer);sync()});addEventListener("online",sync);setInterval(()=>{if(!document.hidden)sync()},10000);sync()}
