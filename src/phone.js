@@ -1,16 +1,23 @@
+import {TOPICS,ALL,cut} from "./topics.js";
 import {lookup,forms} from "./dict.js";
 /* то, что в версии для Claude делал Claude: озвучка, перевод, статья дня, установка */
 import {touched,initSync} from "./sync.js";
 const $=i=>document.getElementById(i),standalone=navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
-const synth=window.speechSynthesis;
-window.claude={use:async n=>n=="tts"&&synth?{speak:async t=>{synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.95;const v=synth.getVoices().find(v=>/^en[-_](US|GB)/.test(v.lang));if(v)u.voice=v;synth.speak(u)}}:null};
+const synth=window.speechSynthesis;let said="";
+window.claude={use:async n=>n=="tts"&&synth?{speak:async t=>{const same=synth.speaking&&said==t;synth.cancel();if(same)return;said=t;const v=synth.getVoices().find(v=>/^en[-_](US|GB)/.test(v.lang));for(const q of t.replace(/^## (.+)$/gm,"$1.").split(/(?<=[.!?])\s+/)){const u=new SpeechSynthesisUtterance(q);u.lang="en-US";u.rate=.95;if(v)u.voice=v;synth.speak(u)}}}:null};
 const get=async url=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);try{const r=await fetch(url,{signal:c.signal});if(!r.ok)throw r.status;return await r.json()}finally{clearTimeout(t)}};
-async function article(){if(S.feed[today]?.text||!navigator.onLine)return;let a;
- try{const t=(await get(`https://en.wikipedia.org/api/rest_v1/feed/featured/${today.replace(/-/g,"/")}`)).tfa;if(t?.extract?.length>200)a={title:t.titles?.normalized||t.title,url:t.content_urls.mobile.page,why:"Статья дня английской Википедии",text:t.extract,glossary:{}}}catch{}
- if(!a)return;S.feed={...Object.fromEntries(Object.entries(S.feed).sort().slice(-29)),[today]:a};localStorage.setItem("my-path",JSON.stringify(S));draw()}
+const seen=()=>{try{return JSON.parse(localStorage.getItem("read-seen"))||[]}catch{return[]}},API="https://en.wikipedia.org/w/api.php?action=query&format=json&formatversion=2&origin=*&redirects=1&prop=extracts%7Cinfo&inprop=url&explaintext=1&exsectionformat=wiki&titles=";
+/* новая статья на выбранную тему, без повторов; короткие пропускаем */
+let busy=null;
+const fresh=(topic,id)=>busy||(busy=(async()=>{const sn=seen(),pool=ALL.filter(a=>!topic||a[1]==topic);let c=pool.filter(a=>!sn.includes(a[0]));if(!c.length)c=pool;
+ for(let i=0;i<4&&c.length;i++){const[a]=c.splice(Math.floor(Math.random()*c.length),1);let p;try{p=(await get(API+encodeURIComponent(a[0]))).query?.pages?.[0]}catch{return null}
+  const r=p?.extract?cut(p.extract):{n:0};localStorage.setItem("read-seen",JSON.stringify([...seen().filter(x=>x!=a[0]),a[0]].slice(-120)));if(r.n<450)continue;
+  S.feed={...Object.fromEntries(Object.entries(S.feed).filter(([k])=>k!=id).sort().slice(-29)),[id]:{title:p.title,url:p.fullurl,why:a[1],text:r.text,glossary:{},long:1}};localStorage.setItem("my-path",JSON.stringify(S));return id}
+ return null})().finally(()=>busy=null));
+async function article(){if(S.feed[today]?.long||!navigator.onLine)return;if(await fresh(localStorage.getItem("read-topic")||"",today)){if(!picked)cur="f"+today;draw()}}
 let DP=null;const dict=()=>DP||(DP=fetch(__DICT__).then(r=>r.ok?r.json():Promise.reject()).catch(()=>{DP=null;return null}));
 setTimeout(()=>{fetch(__DICT__).catch(()=>{})},4000);
-window.NATIVE={touched,
+window.NATIVE={touched,topics:Object.keys(TOPICS),fresh,
  changed(){},
  /* {ru:[значения],base} из словаря в приложении; чего там нет, спрашиваем в сети */
  async translate(w){const D=await dict(),r=D&&lookup(D,w);if(r)return r;try{const t=(await get("https://api.mymemory.translated.net/get?langpair=en%7Cru&q="+encodeURIComponent(w))).responseData?.translatedText||"";return/[а-яё]/i.test(t)?{ru:[t.toLowerCase()],base:w.toLowerCase()}:null}catch{return null}},

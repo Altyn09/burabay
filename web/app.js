@@ -65,16 +65,24 @@ $("note").oninput=()=>noteDirty=true;
 $("noteS").onclick=()=>{const t=$("note").value.trim();noteDirty=false;if(put("days",today,{...day(),text:t,note:!!t}))say(t?"Запись сохранена":"Запись очищена");else noteDirty=true};
 
 /* чтение */
-const texts=()=>[...Object.entries(S.feed).sort((a,b)=>b[0].localeCompare(a[0])).filter(([,v])=>v.text).slice(0,14).map(([id,v])=>({id:"f"+id,t:v.title||"Текст дня",x:String(v.text),g:v.glossary||{},u:v.url})),...TEXTS,...Object.entries(S.texts).map(([id,v])=>({id,t:v.title,x:v.text,g:v.glossary||{},own:1}))];
+const texts=()=>[...Object.entries(S.feed).sort((a,b)=>b[0].localeCompare(a[0])).filter(([,v])=>v.text).slice(0,14).map(([id,v])=>({id:"f"+id,t:v.title||"Текст дня",x:String(v.text),g:v.glossary||{},u:v.url,w:v.long})),...TEXTS,...Object.entries(S.texts).map(([id,v])=>({id,t:v.title,x:v.text,g:v.glossary||{},own:1}))];
 function drawText(){const a=texts();const f=S.feed[today]?.text?"f"+today:null;const t=a.find(t=>t.id==cur)||a.find(t=>t.id==f)||TEXTS[dayNo()%TEXTS.length];cur=t.id;
  const sig=t.id+t.x.length+Object.keys(S.words).length;if(drawText.s==sig)return;drawText.s=sig;$("rT").textContent=t.t;
  const known=new Set(Object.values(S.words).map(w=>String(w.en).toLowerCase()));
- $("text").innerHTML=t.x.split(/([A-Za-z][A-Za-z’'-]*)/).map((p,i)=>i%2?`<span class="${known.has(p.toLowerCase())||window.NATIVE?.forms(p.toLowerCase()).some(f=>known.has(f))?"k":""}">${esc(p)}</span>`:esc(p)).join("")+(safe(t.u)?`\n\n<a href="${esc(t.u)}" target="_blank" rel="noopener">Статья, по которой написан текст</a>`:"")}
-$("rNext").onclick=()=>{const a=texts();cur=a[(a.findIndex(t=>t.id==cur)+1)%a.length].id;drawText();$("rT").scrollIntoView({block:"start"})};
+ const wn=(t.x.match(/[A-Za-z][A-Za-z’'-]*/g)||[]).length;$("rI").textContent=`Слов: ${wn}, примерно ${Math.max(1,Math.round(wn/130))} мин`;
+ const mk=x=>x.split(/([A-Za-z][A-Za-z’'-]*)/).map((p,i)=>i%2?`<span class="${known.has(p.toLowerCase())||window.NATIVE?.forms(p.toLowerCase()).some(f=>known.has(f))?"k":""}">${esc(p)}</span>`:esc(p)).join("");
+ $("text").innerHTML=t.x.split("\n\n").map(p=>p.startsWith("## ")?`<b class="rh">${mk(p.slice(3))}</b>`:mk(p)).join("\n\n")+(safe(t.u)?`\n\n<a class="s" href="${esc(t.u)}" target="_blank" rel="noopener">${t.w?"Источник: Wikipedia, CC BY-SA 4.0, сокращено":"Статья, по которой написан текст"}</a>`:"")}
+let rTop=localStorage.getItem("read-topic")||"";
+const drawTopics=()=>{const N=window.NATIVE?.topics;if(N)$("rS").innerHTML=["",...N].map(x=>`<button class="chip" data-rt="${esc(x)}" aria-pressed="${x==rTop}">${esc(x||"Все темы")}</button>`).join("")};drawTopics();
+let picked=false;
+async function nextText(){picked=true;const b=$("rNext"),a=texts();let id=null;if(window.NATIVE&&navigator.onLine){b.disabled=true;b.textContent="Ищу текст…";let n=1;while(S.feed[today+"-"+pad(n)])n++;id=await NATIVE.fresh(rTop,S.feed[today]?.long?today+"-"+pad(n):today).catch(()=>null);b.disabled=false;b.textContent="Другой текст"}
+ if(id)cur="f"+id;else{cur=a[(a.findIndex(t=>t.id==cur)+1)%a.length].id;if(window.NATIVE)say("Новый текст не загрузился, открыл сохранённый")}
+ drawText();document.querySelector("#v-read h2").scrollIntoView({block:"start"})}
+$("rNext").onclick=nextText;$("rS").onclick=e=>{const b=e.target.closest("[data-rt]");if(!b||$("rNext").disabled)return;rTop=b.dataset.rt;localStorage.setItem("read-topic",rTop);drawTopics();nextText()};
 $("rDone").onclick=()=>{if(mark("read"))say("Лепесток раскрылся. Сохрани хотя бы 3 слова.")};
 let popN=0;const TR={};
 $("text").onclick=async e=>{const s=e.target.closest("span");if(!s)return;const w=s.textContent,my=++popN,t=texts().find(t=>t.id==cur);
- const at=t.x.split(/(?<=[.!?])\s+/),sent=at.find(q=>new RegExp("(^|[^A-Za-z])"+w.replace(/[^A-Za-z’'-]/g,"")+"([^A-Za-z]|$)").test(q))||"";
+ const at=t.x.replace(/^## .+$/gm,"").split(/(?<=[.!?])\s+/),sent=at.find(q=>new RegExp("(^|[^A-Za-z])"+w.replace(/[^A-Za-z’'-]/g,"")+"([^A-Za-z]|$)").test(q))||"";
  $("pW").textContent=w;$("pC").textContent=sent.trim();$("pop").hidden=false;$("pR").value="";$("pV").innerHTML="";$("pB").textContent="";$("pW").dataset.b="";
  const g=t.g[w.toLowerCase()]||Object.values(S.words).find(x=>String(x.en).toLowerCase()==w.toLowerCase())?.ru;
  if(g){$("pR").value=g;return}
@@ -89,7 +97,7 @@ function addWord(en,ru,ex){en=en.trim();ru=ru.trim();if(!en||!ru){say("Нужн�
  if(!put("words",uid(),{en,ru,ex:(ex||"").trim(),box:0,due:today,added:today}))return false;say("Слово сохранено");return true}
 $("pV").onclick=e=>{const b=e.target.closest("[data-pv]");if(!b)return;$("pR").value=b.dataset.pv;for(const x of $("pV").children)x.setAttribute("aria-pressed",x==b)};
 $("pS").onclick=()=>{if(addWord($("pW").dataset.b||$("pW").textContent.toLowerCase(),$("pR").value,$("pC").textContent))$("pX").click()};
-$("pasteB").onclick=()=>{const x=$("paste").value.trim().slice(0,30000);if(x.length<20)return say("Вставь текст подлиннее");const id=uid();if(put("texts",id,{title:x.split(/\n/)[0].slice(0,80),text:x})){cur=id;$("paste").value="";drawText();$("rT").scrollIntoView()}};
+$("pasteB").onclick=()=>{const x=$("paste").value.trim().slice(0,30000);if(x.length<20)return say("Вставь текст подлиннее");const id=uid();if(put("texts",id,{title:x.split(/\n/)[0].slice(0,80),text:x})){cur=id;picked=true;$("paste").value="";drawText();$("rT").scrollIntoView()}};
 const aiErr=e=>e?.code=="rate_limited"?"Лимит запросов, попробуй позже.":e?.code=="not_granted"?"Доступ к Claude не разрешён на этой странице.":"Не получилось. Попробуй ещё раз.";
 async function ai(btn,out,wait,fn){if(!sample){out.textContent="Claude здесь недоступен. Открой страницу в приложении Claude под своим аккаунтом.";return}btn.disabled=true;out.textContent=wait;try{await fn();out.textContent=""}catch(e){out.textContent=aiErr(e)}btn.disabled=false}
 async function search(q,ul,kind){if(!(await sample.limits()).webSearch)throw 0;const r=await sample.json(q+' Ответь только JSON-массивом: [{"title":"","url":"https://…","why":"одно предложение по-русски"}]. Бери только страницы, которые реально нашёл поиском.',{webSearch:true});
@@ -130,5 +138,5 @@ function drawPlans(){list("dL",DOCS.map(([id,t,h])=>itemLi({id,t,h})).join(""));
  list("pL",[...PORT.map(([id,t,h])=>({id,t,h})),...Object.entries(S.items).filter(([,v])=>v.title).map(([id,v])=>({id,t:v.title,own:1}))].map(itemLi).join(""));
  $("road").innerHTML=ROAD.map(([a,b,w,t])=>`<li class="${today>b?"past":today>=a?"now":""}"><time>${w}</time><span>${t}</span></li>`).join("");
  const L=Object.entries(S.links);$("uL").innerHTML=L.filter(x=>x[1].kind=="uni").sort((a,b)=>(a[1].due||"9").localeCompare(b[1].due||"9")).map(linkLi).join("");
- $("links").innerHTML=[...Object.entries(S.feed).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7).filter(([,v])=>safe(v.url)).map(([k,v])=>`<li><span class="t"><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a><br><small>Статья дня, ${esc(nice(k))}. ${esc(v.why)}</small></span></li>`),...L.filter(x=>x[1].kind!="uni").reverse().map(linkLi)].join("")||`<li class="s">Сохраняй сюда найденные статьи.</li>`}
+ $("links").innerHTML=[...Object.entries(S.feed).sort((a,b)=>b[0].localeCompare(a[0])).slice(0,7).filter(([,v])=>safe(v.url)).map(([k,v])=>`<li><span class="t"><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a><br><small>Статья дня, ${esc(nice(k.slice(0,10)))}. ${esc(v.why)}</small></span></li>`),...L.filter(x=>x[1].kind!="uni").reverse().map(linkLi)].join("")||`<li class="s">Сохраняй сюда найденные статьи.</li>`}
 

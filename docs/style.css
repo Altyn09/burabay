@@ -80,3 +80,5 @@ a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;bo
 .mts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}.mt{display:grid;gap:8px;align-content:start;padding:16px;border:1px solid var(--line);border-radius:20px}.mt .meter{display:block;width:100%}.mt .btn,.mt button{width:100%;justify-content:center;padding-inline:8px}
 @media(max-width:900px){.mts{grid-template-columns:1fr 1fr}}
 #pV:empty,#pB:empty{display:none}#pV{gap:8px}#pV .chip{min-height:44px}
+#rS:empty{display:none}.read .rh{font-family:var(--hd);font-size:17px}
+@media(max-width:620px){#rS{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}#rS .chip{flex:none}}
