@@ -69,16 +69,16 @@ const texts=()=>[...Object.entries(S.feed).sort((a,b)=>b[0].localeCompare(a[0]))
 function drawText(){const a=texts();const f=S.feed[today]?.text?"f"+today:null;const t=a.find(t=>t.id==cur)||a.find(t=>t.id==f)||TEXTS[dayNo()%TEXTS.length];cur=t.id;
  const sig=t.id+t.x.length+Object.keys(S.words).length;if(drawText.s==sig)return;drawText.s=sig;$("rT").textContent=t.t;
  const known=new Set(Object.values(S.words).map(w=>String(w.en).toLowerCase()));
- $("text").innerHTML=t.x.split(/([A-Za-z][A-Za-z’'-]*)/).map((p,i)=>i%2?`<span class="${known.has(p.toLowerCase())?"k":""}">${esc(p)}</span>`:esc(p)).join("")+(safe(t.u)?`\n\n<a href="${esc(t.u)}" target="_blank" rel="noopener">Статья, по которой написан текст</a>`:"")}
+ $("text").innerHTML=t.x.split(/([A-Za-z][A-Za-z’'-]*)/).map((p,i)=>i%2?`<span class="${known.has(p.toLowerCase())||window.NATIVE?.forms(p.toLowerCase()).some(f=>known.has(f))?"k":""}">${esc(p)}</span>`:esc(p)).join("")+(safe(t.u)?`\n\n<a href="${esc(t.u)}" target="_blank" rel="noopener">Статья, по которой написан текст</a>`:"")}
 $("rNext").onclick=()=>{const a=texts();cur=a[(a.findIndex(t=>t.id==cur)+1)%a.length].id;drawText();$("rT").scrollIntoView({block:"start"})};
 $("rDone").onclick=()=>{if(mark("read"))say("Лепесток раскрылся. Сохрани хотя бы 3 слова.")};
 let popN=0;const TR={};
 $("text").onclick=async e=>{const s=e.target.closest("span");if(!s)return;const w=s.textContent,my=++popN,t=texts().find(t=>t.id==cur);
  const at=t.x.split(/(?<=[.!?])\s+/),sent=at.find(q=>new RegExp("(^|[^A-Za-z])"+w.replace(/[^A-Za-z’'-]/g,"")+"([^A-Za-z]|$)").test(q))||"";
- $("pW").textContent=w;$("pC").textContent=sent.trim();$("pop").hidden=false;$("pR").value="";
+ $("pW").textContent=w;$("pC").textContent=sent.trim();$("pop").hidden=false;$("pR").value="";$("pV").innerHTML="";$("pB").textContent="";$("pW").dataset.b="";
  const g=t.g[w.toLowerCase()]||Object.values(S.words).find(x=>String(x.en).toLowerCase()==w.toLowerCase())?.ru;
  if(g){$("pR").value=g;return}
- if(!sample){$("pR").placeholder="Впиши перевод";if(window.NATIVE){$("pR").placeholder="Перевожу…";const r=await NATIVE.translate(w);if(my!=popN)return;if(r&&!$("pR").value)$("pR").value=r;$("pR").placeholder="Нет интернета, впиши перевод"}return}
+ if(!sample){$("pR").placeholder="Впиши перевод";if(window.NATIVE){$("pR").placeholder="Перевожу…";const r=await NATIVE.translate(w);if(my!=popN)return;if(r){if(!$("pR").value)$("pR").value=r.ru[0];$("pV").innerHTML=r.ru.length>1?r.ru.map(x=>`<button class="chip" data-pv="${esc(x)}" aria-pressed="${$("pR").value==x}">${esc(x)}</button>`).join(""):"";if(r.base!=w.toLowerCase().replace(/’/g,"'")){$("pW").dataset.b=r.base;$("pB").textContent="от "+r.base}}$("pR").placeholder=navigator.onLine?"Нет в словаре, впиши перевод":"Нет интернета, впиши перевод"}return}
  $("pR").placeholder="Перевожу…";
  const ck=w.toLowerCase()+"|"+cur;if(TR[ck]){$("pR").value=TR[ck];return}
  try{const r=await sample(`Переведи английское слово «${w}» на русский в контексте предложения: «${sent}». Ответь только переводом, 1–4 слова, без кавычек.`,{modelTier:"default"});TR[ck]=r.text.trim();if(my==popN&&!$("pR").value)$("pR").value=TR[ck]}catch{if(my==popN)$("pR").placeholder="Не удалось перевести, впиши сам"}};
@@ -87,7 +87,8 @@ addEventListener("keydown",e=>{if(e.key=="Escape")$("pX").click()});
 function addWord(en,ru,ex){en=en.trim();ru=ru.trim();if(!en||!ru){say("Нужны слово и перевод");return false}
  if(Object.values(S.words).some(w=>String(w.en).toLowerCase()==en.toLowerCase())){say("Это слово уже есть в словаре");return true}
  if(!put("words",uid(),{en,ru,ex:(ex||"").trim(),box:0,due:today,added:today}))return false;say("Слово сохранено");return true}
-$("pS").onclick=()=>{if(addWord($("pW").textContent.toLowerCase(),$("pR").value,$("pC").textContent))$("pX").click()};
+$("pV").onclick=e=>{const b=e.target.closest("[data-pv]");if(!b)return;$("pR").value=b.dataset.pv;for(const x of $("pV").children)x.setAttribute("aria-pressed",x==b)};
+$("pS").onclick=()=>{if(addWord($("pW").dataset.b||$("pW").textContent.toLowerCase(),$("pR").value,$("pC").textContent))$("pX").click()};
 $("pasteB").onclick=()=>{const x=$("paste").value.trim().slice(0,30000);if(x.length<20)return say("Вставь текст подлиннее");const id=uid();if(put("texts",id,{title:x.split(/\n/)[0].slice(0,80),text:x})){cur=id;$("paste").value="";drawText();$("rT").scrollIntoView()}};
 const aiErr=e=>e?.code=="rate_limited"?"Лимит запросов, попробуй позже.":e?.code=="not_granted"?"Доступ к Claude не разрешён на этой странице.":"Не получилось. Попробуй ещё раз.";
 async function ai(btn,out,wait,fn){if(!sample){out.textContent="Claude здесь недоступен. Открой страницу в приложении Claude под своим аккаунтом.";return}btn.disabled=true;out.textContent=wait;try{await fn();out.textContent=""}catch(e){out.textContent=aiErr(e)}btn.disabled=false}

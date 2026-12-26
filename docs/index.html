@@ -94,6 +94,7 @@
   <div class="sec"><h2>Новое слово</h2><form id="wordF" class="stack"><input id="wE" lang="en" placeholder="Слово или фраза на английском" required aria-label="Слово на английском"><input id="wR" placeholder="Перевод" required aria-label="Перевод"><input id="wX" lang="en" placeholder="Своё предложение с этим словом" aria-label="Пример"><div class="row"><button class="go">Сохранить</button><button type="button" id="wAI" hidden>Подсказать перевод</button></div></form></div>
  </div>
  <div class="sec"><h2>Словарь</h2><input id="wQ" type="search" placeholder="Поиск" aria-label="Поиск по словарю"><ul class="list" id="wL"></ul><button id="anki">Скопировать для Anki</button></div>
+ <p class="s">Переводы: <a href="https://en.wiktionary.org" target="_blank" rel="noopener">Wiktionary</a> и <a href="https://github.com/stkhat/langle" target="_blank" rel="noopener">Langle</a>, лицензия <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>, сокращено.</p>
 </section>
 
 <section id="v-speak" hidden>
@@ -149,7 +150,7 @@
 </section>
 </main>
 <dialog id="dlg"></dialog>
-<div id="pop" hidden role="dialog" aria-label="Перевод слова"><div class="w"><div class="row"><h3 id="pW" lang="en" style="font-size:24px"></h3><button class="x" id="pSay" hidden>Послушать</button><button class="x" id="pX" style="margin-left:auto">Закрыть</button></div><input id="pR" aria-label="Перевод" placeholder="Перевод"><p class="s" id="pC" lang="en"></p><button class="go" id="pS">Сохранить слово</button></div></div>
+<div id="pop" hidden role="dialog" aria-label="Перевод слова"><div class="w"><div class="row"><h3 id="pW" lang="en" style="font-size:24px"></h3><small id="pB" lang="en"></small><button class="x" id="pSay" hidden>Послушать</button><button class="x" id="pX" style="margin-left:auto">Закрыть</button></div><input id="pR" aria-label="Перевод" placeholder="Перевод"><div class="row" id="pV" role="group" aria-label="Другие значения"></div><p class="s" id="pC" lang="en"></p><button class="go" id="pS">Сохранить слово</button></div></div>
 <div id="msg" hidden role="status"></div>
 <script src="phone.js"></script>
 <script src="data.js"></script>
