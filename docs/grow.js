@@ -2,6 +2,8 @@
 const SPH=()=>(set().spheres||"Здоровье, Знания, Английский, Работа, Деньги, Близкие, Духовное, Отдых").split(",").map(x=>x.trim()).filter(Boolean).slice(0,10);
 const ASK=["Что сегодня получилось?","Чему я сегодня научился?","За что я благодарен этому дню?","Что дало мне энергию, а что забрало?","Что я сделал, хотя не хотелось?","Кому я сегодня помог?","Что завтра сделаю иначе?"];
 /* английский засчитан, если сделано любое из трёх занятий */
+/* дней с английским за последние 30, сегодня входит */
+const eng30=()=>Array.from({length:30},(_,i)=>back(i)).filter(k=>isOn(day(k),"eng")).length;
 const isOn=(d,s)=>s=="eng"?!!(d.eng||d.read||d.words||d.speak):!!d[s];
 const stepNames=()=>{const a=String(set().steps||"").split("\n").map(x=>x.trim());return STEPS.map((s,i)=>a[i]||s[1])};
 function flipStep(s){const on=!isOn(day(),s);put("days",today,s=="eng"?{...day(),eng:on,...(on?{}:{read:false,words:false,speak:false})}:{...day(),[s]:on})}

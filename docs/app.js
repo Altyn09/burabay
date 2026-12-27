@@ -53,8 +53,7 @@ function drawDiary(){
  $("noteQ").textContent=ASK[dayNo()%ASK.length];
  if(!noteDirty&&document.activeElement!==$("note"))$("note").value=day().text||"";
  $("days").innerHTML=Array.from({length:14},(_,i)=>{const k=back(13-i),n=count(k);return `<div title="${nice(k)}: ${n} из 5"><svg viewBox="-20 -20 40 40" role="img" aria-label="${nice(k)}: ${n} из 5">${[0,1,2,3,4].map(j=>`<path class="${j<n?"on":""}" transform="rotate(${j*72})" d="M0-2C-10-8-9-19 0-18C9-19 10-8 0-2Z"/>`).join("")}</svg>${+k.slice(8)}</div>`}).join("");
- let s=0,i=count(today)?0:1;while(count(back(i))){s++;i++}
- $("fS").textContent=s;$("fD").textContent=Object.keys(S.days).filter(count).length;$("fW").textContent=Object.keys(S.words).length;$("fP").textContent=Object.values(S.items).filter(x=>x.done).length;
+ $("fS").textContent=eng30();$("fD").textContent=Object.keys(S.days).filter(count).length;$("fW").textContent=Object.keys(S.words).length;$("fP").textContent=Object.values(S.items).filter(x=>x.done).length;
  $("log").innerHTML=Object.keys(S.days).filter(k=>S.days[k].text).sort().reverse().slice(0,$("log").dataset.all?200:3).map(k=>`<li><span class="t"><small>${nice(k)}</small><br>${esc(S.days[k].text)}</span></li>`).join("")||`<li class="s">Здесь появятся твои записи.</li>`}
 $("steps").onclick=e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset.s;flipStep(s)};
 $("cueN").onclick=()=>{cue=(cue+1)%CUES.length;drawCue()};

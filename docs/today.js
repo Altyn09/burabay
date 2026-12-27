@@ -32,11 +32,14 @@ const real=id=>/^[tm]-/.test(id)?testedOn(id.slice(2),[today]):id=="speak"||id==
 const did=()=>day().main?.did||[],mainLeft=()=>{const d=did().filter(real);return mainTasks().filter(x=>!d.includes(x.id))};
 /* запись дня с отметкой, что дело сделано */
 function finished(ids){const m=day().main||{};return{...day(),main:{...m,did:[...new Set([...(m.did||[]),...ids])],pick:""}}}
-const mainNow=()=>{const L=mainLeft();return L.find(x=>x.id==day().main?.pick)||L[0]||mainTasks()[0]};
+/* вчера не было английского, а раньше был: сегодня хватит десяти минут */
+const missed=()=>!isOn(day(),"eng")&&!isOn(day(back(1)),"eng")&&Object.keys(S.days).some(k=>k<today&&isOn(S.days[k],"eng"));
+let minPick="";
+const mainNow=()=>{let L=mainLeft();if(missed())L=[...L.filter(x=>!/^[tm]-/.test(x.id)),...L.filter(x=>/^[tm]-/.test(x.id))];return L.find(x=>x.id==day().main?.pick)||L[0]||mainTasks()[0]};
 const mainDone=()=>did().some(real);
-function drawDo(){drawMinutes();const f=foc();if(f)return drawFocusNow(f);const m=mainNow();$("do").innerHTML=`<div class="row doh"><small>${!mainDone()?"Главное на сегодня":m.id[0]=="m"?"Продолжай пробник":"Главное сделано. Если есть силы"}</small><button class="x" id="doR">Заменить</button></div><h2>${esc(m.title)}</h2><p class="s">${esc(m.why)}</p><div class="row st">${minRow()}<button class="go" id="doS">Начать</button></div>`;
- for(const b of $("do").querySelectorAll("[data-fm]"))b.onclick=()=>{fmin=+b.dataset.fm;localStorage.setItem("focus-min",fmin);drawDo()};
- $("doS").onclick=()=>startFocus(m,fmin);$("doR").onclick=()=>{const L=mainLeft(),n=L[(L.findIndex(x=>x.id==m.id)+1)%L.length];if(!n||n.id==m.id)return say("Других дел на сегодня нет");put("days",today,{...day(),main:{...day().main,pick:n.id}})}}
+function drawDo(){drawMinutes();const f=foc();if(f)return drawFocusNow(f);const m=mainNow(),back10=missed(),min=back10&&minPick!=today?10:fmin;$("do").innerHTML=`<div class="row doh"><small>${!mainDone()?(back10?"После паузы хватит 10 минут":"Главное на сегодня"):m.id[0]=="m"?"Продолжай пробник":"Главное сделано. Если есть силы"}</small><button class="x" id="doR">Заменить</button></div><h2>${esc(m.title)}</h2><p class="s">${esc(m.why)}</p><div class="row st">${minRow(min)}<button class="go" id="doS">Начать</button></div>`;
+ for(const b of $("do").querySelectorAll("[data-fm]"))b.onclick=()=>{fmin=+b.dataset.fm;minPick=today;localStorage.setItem("focus-min",fmin);drawDo()};
+ $("doS").onclick=()=>startFocus(m,min);$("doR").onclick=()=>{const L=mainLeft(),n=L[(L.findIndex(x=>x.id==m.id)+1)%L.length];if(!n||n.id==m.id)return say("Других дел на сегодня нет");put("days",today,{...day(),main:{...day().main,pick:n.id}})}}
 function openMain(m){if(m.url[0]=="#")location.hash=m.url;else window.open(m.url,"_blank","noopener")}
 $("aimD").onclick=()=>$("tsG").click();
 /* «Строка о дне» живёт в обзоре недели: сразу ставим курсор */

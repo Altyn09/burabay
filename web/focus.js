@@ -27,5 +27,5 @@ setInterval(focusTick,1000);
 function drawFocusNow(f){$("do").innerHTML=`<div class="row doh"><small>Фокус ${f.min} минут</small><button class="x" id="fcX">Остановить</button></div><div class="row st"><div class="big" id="fcT" role="timer">${mmss(f.till-Date.now())}</div>${f.url&&f.url!="#today"?'<button class="go" id="fcO" aria-label="Открыть задание">Открыть</button>':""}</div><b>${esc(f.title)}</b>${f.tip?`<p class="s">${esc(f.tip)}</p>`:""}`;
  $("fcX").onclick=stopFocus;if($("fcO"))$("fcO").onclick=()=>openMain(f)}
 const FMIN=[10,25,45];
-const minRow=()=>`<div class="mins" role="group" aria-label="Сколько минут">${FMIN.map(n=>`<button data-fm="${n}" aria-pressed="${n==fmin}" aria-label="${n} минут">${n}</button>`).join("")}</div>`;
-function drawMinutes(){$("fcM").innerHTML=`<b>${+day().focus||0} мин</b><span>фокус сегодня</span><b>${weekData(monday()).focus} мин</b><span>за неделю</span>`}
+const minRow=n0=>`<div class="mins" role="group" aria-label="Сколько минут">${FMIN.map(n=>`<button data-fm="${n}" aria-pressed="${n==n0}" aria-label="${n} минут">${n}</button>`).join("")}</div>`;
+function drawMinutes(){$("fcM").innerHTML=`<b><i>${eng30()}</i> из 30</b><span>дней с английским</span><p>Фокус ${+day().focus||0} мин, за неделю ${weekData(monday()).focus}</p>`}
