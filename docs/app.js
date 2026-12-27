@@ -45,20 +45,19 @@ $("flower").innerHTML=`<defs><radialGradient id="pg" gradientUnits="userSpaceOnU
 const all=()=>[...DOCS,...PORT].map(([id,t,h])=>({id,t,h}));
 const nextItem=()=>{const m=Object.fromEntries(all().map(a=>[a.id,a]));const id=ORDER.find(i=>!S.items[i]?.done);return id?m[id]:Object.entries(S.items).filter(([,v])=>v.title&&!v.done).map(([id,v])=>({id,t:v.title,h:""}))[0]};
 function drawToday(){
- const due=dueWords().length;
- const nm=stepNames(),nx=nextStep();
+ const nm=stepNames();
  $("steps").innerHTML=STEPS.map(([id,t,m,h],i)=>{const on=isOn(day(),id),own=nm[i]!=t;$("pt-"+id).classList.toggle("on",on);
-  const sub=own?"":id=="step"&&nx?nx:id=="eng"&&due?`Слов к повторению: ${due}`:m;
-  return `<li><button class="c" id="c-${id}" data-s="${id}" aria-pressed="${on}" aria-label="${esc(nm[i])}: ${on?"сделано":"отметить"}">${TICK(on)}</button><span class="t"><b>${esc(nm[i])}</b>${sub?`<span class="s">${esc(sub)}</span>`:""}</span>${h&&(!own||id=="step")?`<a href="${h}">Открыть</a>`:""}</li>`}).join("");
+  return `<li><button class="c" id="c-${id}" data-s="${id}" aria-pressed="${on}" aria-label="${esc(nm[i])}: ${on?"сделано":"отметить"}">${TICK(on)}</button><span class="t"><b>${esc(nm[i])}</b></span>${h&&(!own||id=="step")?`<a href="${h}" aria-label="Открыть: ${esc(nm[i])}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></a>`:""}</li>`}).join("")}
+function drawCue(){const c=CUES[cue];$("cueT").textContent=c[0]+" · Part 2";$("cue").textContent="Describe "+c[1];$("cueQ").textContent="Part 3: "+c[2]}
+function drawDiary(){
  $("noteQ").textContent=ASK[dayNo()%ASK.length];
- const c=CUES[cue];$("cueT").textContent=c[0]+" · Part 2";$("cue").textContent="Describe "+c[1];$("cueQ").textContent="Part 3: "+c[2];
  if(!noteDirty&&document.activeElement!==$("note"))$("note").value=day().text||"";
  $("days").innerHTML=Array.from({length:14},(_,i)=>{const k=back(13-i),n=count(k);return `<div title="${nice(k)}: ${n} из 5"><svg viewBox="-20 -20 40 40" role="img" aria-label="${nice(k)}: ${n} из 5">${[0,1,2,3,4].map(j=>`<path class="${j<n?"on":""}" transform="rotate(${j*72})" d="M0-2C-10-8-9-19 0-18C9-19 10-8 0-2Z"/>`).join("")}</svg>${+k.slice(8)}</div>`}).join("");
  let s=0,i=count(today)?0:1;while(count(back(i))){s++;i++}
  $("fS").textContent=s;$("fD").textContent=Object.keys(S.days).filter(count).length;$("fW").textContent=Object.keys(S.words).length;$("fP").textContent=Object.values(S.items).filter(x=>x.done).length;
  $("log").innerHTML=Object.keys(S.days).filter(k=>S.days[k].text).sort().reverse().slice(0,$("log").dataset.all?200:3).map(k=>`<li><span class="t"><small>${nice(k)}</small><br>${esc(S.days[k].text)}</span></li>`).join("")||`<li class="s">Здесь появятся твои записи.</li>`}
 $("steps").onclick=e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset.s;flipStep(s)};
-$("cueN").onclick=()=>{cue=(cue+1)%CUES.length;drawToday()};
+$("cueN").onclick=()=>{cue=(cue+1)%CUES.length;drawCue()};
 $("timer").onclick=()=>{const b=$("timer"),lab="Старт: 1 мин подготовка + 2 мин речь";if(tick){clearInterval(tick);tick=null;b.textContent=lab;return}
  const t0=Date.now(),f=()=>{const s=Math.floor((Date.now()-t0)/1e3),L=s<60?60-s:180-s;if(s>=180){clearInterval(tick);tick=null;b.textContent=lab;if(mark("speak"))say("Готово. Теперь прослушай запись.");return}b.textContent=(s<60?"Готовься ":"Говори ")+Math.floor(L/60)+":"+pad(L%60)+" · стоп"};tick=setInterval(f,250);f()};
 $("note").oninput=()=>noteDirty=true;

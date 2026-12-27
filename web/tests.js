@@ -59,14 +59,5 @@ $("tsB").onclick=()=>editTest();
 $("tsG").onclick=async()=>{const v=await ask("Цель IELTS",[["band","Нужный балл","sum","req"],["exam","Дата экзамена, если записан","date"]],{band:goalB(),exam:set().exam||""});if(!v)return;const b=Math.round(num(v.band)*2)/2;if(!(b>=4&&b<=9))return say("Впиши балл от 4 до 9");put("settings","main",{...set(),band:b,exam:v.exam})};
 $("mats").innerHTML=MATS.map(([t,a])=>`<div class="sec"><h2>${t}</h2><ul class="list">${a.map(([n,d,u])=>`<li><span class="t"><a href="${u}" target="_blank" rel="noopener">${n}</a><br><small>${d}</small></span></li>`).join("")}</ul></div>`).join("");
 
-/* таймер фокуса живёт на пейзаже: часы становятся обратным отсчётом */
-const FK="focus-till";let lock=null;
-const foc=()=>{try{return JSON.parse(localStorage.getItem(FK))}catch{return null}};
-function focusTick(){const f=foc(),b=$("fcB");if(!f){b.textContent="Фокус 25 минут";return false}const l=Math.ceil((f.till-Date.now())/1e3);
- if(l<=0){localStorage.removeItem(FK);lock?.release?.().catch(()=>{});lock=null;const k=key(new Date(f.till));put("days",k,{...S.days[k],focus:(+S.days[k]?.focus||0)+25});say("25 минут фокуса готовы. Отдохни пять минут.");clock();return false}
- $("clock").textContent=pad(Math.floor(l/60))+":"+pad(l%60);$("hi").textContent=f.what||"Одно дело, без телефона";b.textContent="Остановить";return true}
-$("fcB").onclick=async()=>{if(foc()){localStorage.removeItem(FK);lock?.release?.().catch(()=>{});lock=null;focusTick();clock();return}
- localStorage.setItem(FK,JSON.stringify({till:Date.now()+15e5,what:openTasks().find(([,t])=>t.due&&t.due<=today)?.[1].title||""}));focusTick();try{lock=await navigator.wakeLock?.request("screen")}catch{}};
-setInterval(()=>{if(foc())focusTick()},1000);
 /* оценка дня: доля сделанного из того, что намечено на сегодня */
-function dayScore(){const T=Object.values(S.tasks),a=T.filter(t=>!t.done&&t.due&&t.due<=today).length,b=T.filter(t=>(t.done&&t.at==today)||t.log?.[today]).length,c=Object.values(S.boards).filter(x=>x.type=="count"&&+x.goal),h=c.filter(x=>(x.log?.[today]||0)>=+x.goal).length,n=count(today)+b+h,m=5+a+b+c.length;$("dsN").textContent=Math.round(n/m*100)+"%";$("dsT").textContent=`${n} из ${m} дел дня`+(day().focus?`, фокус ${day().focus} мин`:"")}
+function dayScore(){const T=Object.values(S.tasks),a=T.filter(t=>!t.done&&t.due&&t.due<=today).length,b=T.filter(t=>(t.done&&t.at==today)||t.log?.[today]).length,c=Object.values(S.boards).filter(x=>x.type=="count"&&+x.goal),h=c.filter(x=>(x.log?.[today]||0)>=+x.goal).length,n=count(today)+b+h,m=5+a+b+c.length;$("dsN").textContent=Math.round(n/m*100)+"%";$("dsT").textContent=`сегодня, ${n} из ${m} дел`}

@@ -17,11 +17,12 @@ function drawWeek(){const m=weekStart(),d=weekData(m),p=weekData(plus(m,-7)),nm=
  else{L.push(`Лучше всего получалось: ${nm[d.steps.indexOf(best)]}.`);if(low<best&&fut>=4)L.push(`Реже всего: ${nm[d.steps.indexOf(low)]}. Попробуй сделать это первым делом утром.`)}
  if(d.top)L.push(`Больше всего денег ушло на «${d.top[0]}»: ${tg(d.top[1])}.`);if(weak&&!wk)L.push(`В колесе жизни ниже всего ${weak}.`);
  $("wkT").textContent=L.join(" ");
+ drawDiary();dayScore();
  const r=S.weeks[m]||{},nx=S.weeks[plus(m,7)]||{};for(const[i,v]of[["wkW",r.win],["wkO",nx.focus]])if(document.activeElement!==$(i)&&!$(i).dataset.d)$(i).value=v||"";
  $("wkP").hidden=!r.focus;$("wkP").textContent=r.focus?"Фокус этой недели: "+r.focus:""}
 const moveWk=n=>{wk=Math.min(0,wk+n);for(const i of["wkW","wkO"])delete $(i).dataset.d;drawWeek()};
 $("wkL").onclick=()=>moveWk(-1);$("wkX").onclick=()=>moveWk(1);
 $("wkW").oninput=$("wkO").oninput=e=>e.target.dataset.d="1";
 $("wkS").onclick=()=>{const m=weekStart(),n=plus(m,7),w=$("wkW").value.trim(),o=$("wkO").value.trim();for(const i of["wkW","wkO"])delete $(i).dataset.d;if(w!=(S.weeks[m]?.win||""))put("weeks",m,{...S.weeks[m],win:w});if(o!=(S.weeks[n]?.focus||""))put("weeks",n,{...S.weeks[n],focus:o});say("Неделя сохранена")};
-/* карточка на главном: по воскресеньям зовёт на обзор, в остальные дни показывает фокус */
+/* карточка над целями: по воскресеньям зовёт на обзор, в остальные дни показывает фокус */
 function drawFocus(){const m=monday(),f=S.weeks[m]?.focus,sun=new Date(today+"T12:00").getDay()==0&&!S.weeks[plus(m,7)]?.focus,c=$("foc");c.hidden=!f&&!sun;c.innerHTML=sun?'<div class="row" style="justify-content:space-between"><div><h3>Итоги недели</h3><p class="s">Пять минут: что получилось и что главное дальше.</p></div><a href="#week">Подвести</a></div>':f?`<small>Фокус недели</small><h3 style="font-size:19px;margin-top:2px">${esc(f)}</h3>`:""}
