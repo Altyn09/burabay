@@ -1,6 +1,6 @@
 import {build} from "esbuild";import fs from "fs";import crypto from "crypto";
 const o="docs";fs.rmSync(o,{recursive:true,force:true});fs.mkdirSync(o);
-for(const f of["style.css","data.js","app.js","grow.js","week.js","tests.js","today.js","hub.js"])fs.copyFileSync("web/"+f,o+"/"+f);
+for(const f of["style.css","data.js","app.js","grow.js","week.js","tests.js","focus.js","today.js","hub.js"])fs.copyFileSync("web/"+f,o+"/"+f);
 fs.cpSync("static",o,{recursive:true});fs.writeFileSync(o+"/.nojekyll","");
 const DF=fs.readdirSync("static").find(f=>/^dict-/.test(f));
 await build({define:{__DICT__:JSON.stringify(DF)},entryPoints:["src/phone.js"],bundle:true,minify:true,format:"iife",outfile:o+"/phone.js",target:"safari15"});

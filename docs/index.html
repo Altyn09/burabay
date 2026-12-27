@@ -25,7 +25,7 @@
 <section id="v-today">
  <div class="cue" id="setup" hidden></div>
  <div id="do"></div>
- <div class="b flower"><svg id="flower" viewBox="0 0 400 400" role="img" aria-label="Гибискус: каждый шаг дня раскрывает лепесток"></svg><ol class="steps" id="steps"></ol></div>
+ <div class="b flower"><div class="fl"><svg id="flower" viewBox="0 0 400 400" role="img" aria-label="Гибискус: каждый шаг дня раскрывает лепесток"></svg><div id="fcM"></div></div><ol class="steps" id="steps"></ol></div>
  <div id="qW"><form id="quick"><input id="qI" autocomplete="off" aria-label="Быстрая запись" placeholder="Обед 2500, завтра купить книгу…"><button type="button" id="mic" hidden aria-label="Сказать голосом"><svg class="ic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button class="go" id="qB" aria-label="Добавить"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button></form><div id="qOut" class="s" role="status"></div></div>
 </section>
 
@@ -147,6 +147,7 @@
 </section>
 </main>
 <dialog id="dlg"></dialog>
+<dialog id="fcD" aria-label="Возвращение к фокусу"></dialog>
 <div id="pop" hidden role="dialog" aria-label="Перевод слова"><div class="w"><div class="row"><h3 id="pW" lang="en" style="font-size:24px"></h3><small id="pB" lang="en"></small><button class="x" id="pSay" hidden>Послушать</button><button class="x" id="pX" style="margin-left:auto">Закрыть</button></div><input id="pR" aria-label="Перевод" placeholder="Перевод"><div class="row" id="pV" role="group" aria-label="Другие значения"></div><p class="s" id="pC" lang="en"></p><button class="go" id="pS">Сохранить слово</button></div></div>
 <div id="msg" hidden role="status"></div>
 <script src="phone.js"></script>
@@ -155,6 +156,7 @@
 <script src="grow.js"></script>
 <script src="week.js"></script>
 <script src="tests.js"></script>
+<script src="focus.js"></script>
 <script src="today.js"></script>
 <script src="hub.js"></script>
 </body></html>
