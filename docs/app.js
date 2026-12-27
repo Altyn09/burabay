@@ -5,7 +5,7 @@ const dayNo=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d
 const nice=k=>{const[y,m,d]=k.split("-");return new Date(+y,m-1,+d).toLocaleDateString("ru",{day:"numeric",month:"long"})};
 const safe=u=>/^https:\/\//i.test(u||"")?u:"";
 const LISTS=["days","words","items","links","texts","feed","tasks","money","boards","cards","settings","goals","wheel","weeks","tests"],S=Object.fromEntries(LISTS.map(l=>[l,{}]));
-let ready=false,cols=null,local=false,sample=null,tts=null,cue=dayNo()%CUES.length,cur=null,shown=false,tick=null,today=key(),noteDirty=false;
+let ready=false,cols=null,local=false,sample=null,tts=null,cue=dayNo()%CUES.length,cur=null,shown=false,today=key(),noteDirty=false;
 const chains={};
 
 /* хранение: по документу на запись, в личном разделе */
@@ -58,8 +58,6 @@ function drawDiary(){
  $("log").innerHTML=Object.keys(S.days).filter(k=>S.days[k].text).sort().reverse().slice(0,$("log").dataset.all?200:3).map(k=>`<li><span class="t"><small>${nice(k)}</small><br>${esc(S.days[k].text)}</span></li>`).join("")||`<li class="s">Здесь появятся твои записи.</li>`}
 $("steps").onclick=e=>{const b=e.target.closest("button");if(!b)return;const s=b.dataset.s;flipStep(s)};
 $("cueN").onclick=()=>{cue=(cue+1)%CUES.length;drawCue()};
-$("timer").onclick=()=>{const b=$("timer"),lab="Старт: 1 мин подготовка + 2 мин речь";if(tick){clearInterval(tick);tick=null;b.textContent=lab;return}
- const t0=Date.now(),f=()=>{const s=Math.floor((Date.now()-t0)/1e3),L=s<60?60-s:180-s;if(s>=180){clearInterval(tick);tick=null;b.textContent=lab;if(mark("speak"))say("Готово. Теперь прослушай запись.");return}b.textContent=(s<60?"Готовься ":"Говори ")+Math.floor(L/60)+":"+pad(L%60)+" · стоп"};tick=setInterval(f,250);f()};
 $("note").oninput=()=>noteDirty=true;
 $("noteS").onclick=()=>{const t=$("note").value.trim();noteDirty=false;if(put("days",today,{...day(),text:t,note:!!t}))say(t?"Запись сохранена":"Запись очищена");else noteDirty=true};
 

@@ -3,7 +3,7 @@
 const FK="focus-till",AWAY=1e4;let lock=null,asking=false,fmin=+localStorage.getItem("focus-min")||25;
 const foc=()=>{try{const f=JSON.parse(localStorage.getItem(FK));return f?.till?{min:25,title:f.what||"Одно дело",url:"",...f}:null}catch{return null}};
 const saveF=f=>f?localStorage.setItem(FK,JSON.stringify(f)):localStorage.removeItem(FK);
-const awake=async on=>{try{if(on)lock=await navigator.wakeLock?.request("screen");else{await lock?.release();lock=null}}catch{}};
+const awake=async on=>{try{if(on)lock=await navigator.wakeLock?.request("screen");else if(!run&&!foc()){await lock?.release();lock=null}}catch{}};
 function startFocus(m,min){const n=Date.now();saveF({id:m.id,s:m.s,title:m.title,tip:m.tip||"",url:m.url,min,start:n,till:n+min*6e4,seen:n});awake(true);draw();openMain(m)}
 function stopFocus(){const f=foc();saveF(null);awake(false);draw();if(f)say("Сессия остановлена и не засчитана",()=>{saveF({...f,seen:Date.now()});draw()})}
 function credit(f){saveF(null);awake(false);const k=key(new Date(f.till)),d=S.days[k]||{},m=d.main||{};

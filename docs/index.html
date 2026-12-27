@@ -88,9 +88,13 @@
 </section>
 
 <section id="v-speak" hidden>
- <nav class="seg" aria-label="Раздел"><a href="#tests">Тесты</a><a href="#read">Чтение</a><a href="#words">Слова</a><a href="#speak" aria-current=page>Speaking</a><a href="#mats">Материалы</a></nav><div class="sec"><h2>Говори 3 минуты вслух</h2><div class="cue"><small id="cueT"></small><h3 id="cue" style="font-size:22px;margin:4px 0 10px"></h3><p id="cueQ"></p></div>
-   <div class="row"><button class="go" id="timer">Старт: 1 мин подготовка + 2 мин речь</button><button id="cueN">Другая тема</button></div>
-   <p class="s">Включи диктофон на телефоне. Потом прослушай и выпиши слова, которых не хватило, в раздел «Слова».</p></div>
+ <nav class="seg" aria-label="Раздел"><a href="#tests">Тесты</a><a href="#read">Чтение</a><a href="#words">Слова</a><a href="#speak" aria-current=page>Speaking</a><a href="#mats">Материалы</a></nav><div class="sec"><h2>Говори 2 минуты вслух</h2><div class="cue"><small id="cueT"></small><h3 id="cue" style="font-size:22px;margin:4px 0 10px"></h3><p id="cueQ"></p></div>
+  <div id="spL" class="wide"></div>
+  <div id="spI" class="row"><button class="go" id="timer">Начать</button><button id="cueN">Другая тема</button><p class="s wide">1 минута подготовки, потом 2 минуты записи.</p></div>
+  <div id="spR" class="wide" hidden><small id="spP" role="status"></small><div class="big" id="spT" role="timer"></div><div class="row"><button class="go" id="spG"></button><button class="x" id="spQ">Отменить</button></div></div>
+  <div id="spE" class="cue" role="alert" hidden><p id="spEt"></p><button id="spM">Заниматься без записи</button></div></div>
+ <div class="sec" id="spB" hidden></div>
+ <div class="sec"><h2>Последние записи</h2><p class="s">Аудио хранится только на этом устройстве. В копию и синхронизацию оно не попадает.</p><ul class="list" id="spH"></ul></div>
 </section>
 
 <section id="v-grow" hidden>
@@ -158,5 +162,6 @@
 <script src="tests.js"></script>
 <script src="focus.js"></script>
 <script src="today.js"></script>
+<script src="speak.js"></script>
 <script src="hub.js"></script>
 </body></html>

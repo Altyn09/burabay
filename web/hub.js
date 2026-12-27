@@ -158,13 +158,13 @@ async function askRestore(){const v=await ask("Восстановить из к�
 $("bkI").onclick=askRestore;
 
 /* ---------- запуск ---------- */
-let view="today",queued=0;const DRAW={today:()=>{drawToday();drawAim();drawDo();clock();const s=today+new Date().getHours()+(S.days[today]?.hours||[]).length;if(draw.s!=s){const first=!draw.s;draw.s=s;first?land():setTimeout(land,350)}},tasks:()=>{drawTasks();clock()},money:drawMoney,read:()=>{drawText();drawPlans()},tests:drawTests,mats:drawPlans,words:()=>{drawHome();drawCard();drawWords()},speak:drawCue,grow:drawGoals,week:drawWeek,route:drawPlans,portfolio:drawPlans,more:drawBoards};
+let view="today",queued=0;const DRAW={today:()=>{drawToday();drawAim();drawDo();clock();const s=today+new Date().getHours()+(S.days[today]?.hours||[]).length;if(draw.s!=s){const first=!draw.s;draw.s=s;first?land():setTimeout(land,350)}},tasks:()=>{drawTasks();clock()},money:drawMoney,read:()=>{drawText();drawPlans()},tests:drawTests,mats:drawPlans,words:()=>{drawHome();drawCard();drawWords()},speak:spDraw,grow:drawGoals,week:drawWeek,route:drawPlans,portfolio:drawPlans,more:drawBoards};
 function paint(){queued=0;const ae=document.activeElement,a=ae?.id,tv=a&&ae.tagName=="INPUT"&&$("bL").contains(ae)?ae.value:"";DRAW[view]();if(tv&&$(a))$(a).value=tv;if(a&&document.activeElement?.id!=a&&!$("dlg").open)$(a)?.focus({preventScroll:true})}
 function draw(){if(!queued)queued=requestAnimationFrame(paint)}
 const TAB={today:"today",tasks:"tasks",money:"money",read:"read",words:"read",speak:"read",tests:"read",mats:"read",grow:"grow",week:"grow",route:"grow",portfolio:"grow",more:"more"};
 function route(first){const h=location.hash.slice(1),v=TAB[h]?h:"today";Object.keys(TAB).forEach(x=>$("v-"+x).hidden=x!=v);$("scene").hidden=v!="today";view=v;if(first!==true)paint();document.querySelectorAll("#tabs a").forEach(a=>a.dataset.tab==TAB[v]?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));if(first!==true)scrollTo(0,0)}
 addEventListener("hashchange",route);
-let lastMin="";setInterval(()=>{if(key()!=today&&!noteDirty){today=key();cue=dayNo()%CUES.length;cur=null;mon=today.slice(0,7);draw()}const n=pad(new Date().getHours())+pad(new Date().getMinutes());if(n!=lastMin){lastMin=n;clock();if(n%10==0&&view=="today"&&!document.hidden){land();if(n%100==0){flip=false;draw()}}}},5000);
+let lastMin="";setInterval(()=>{if(key()!=today&&!noteDirty){today=key();if(!run)cue=dayNo()%CUES.length;cur=null;mon=today.slice(0,7);draw()}const n=pad(new Date().getHours())+pad(new Date().getMinutes());if(n!=lastMin){lastMin=n;clock();if(n%10==0&&view=="today"&&!document.hidden){land();if(n%100==0){flip=false;draw()}}}},5000);
 const F=["note","topic","paste","linkT","linkU","wE","wR","wX","pT","uT","uU","uD","uN","qI","tI"],hot=window.claude?.hot;
 function start(d){F.forEach(i=>{if(d?.f?.[i])$(i).value=d.f[i]});noteDirty=!!d?.nd;if(d?.cur)cur=d.cur;route(true);paint()}
 hot?.snapshot?.(()=>({f:Object.fromEntries(F.map(i=>[i,$(i).value])),nd:noteDirty,cur}));
